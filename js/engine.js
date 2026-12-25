@@ -49,14 +49,29 @@ const G = {
     addEventListener('blur', () => { G.held = {}; });
     addEventListener('touchstart', () => { if (!G.touch) { G.touch = true; G.setPad(); } }, { passive: true });
     document.addEventListener('contextmenu', e => e.preventDefault());
+    // walking with a finger: put it down anywhere and pull the way Mama should go. The arrows keep working too
+    const spot = e => { const b = $('stage').getBoundingClientRect(); return [(e.clientX - b.left) / b.width * G.W, (e.clientY - b.top) / b.height * G.H]; };
+    const pull = (e, off) => { if (e.pointerType === 'mouse' || G.drag || !(G.scene.pad > 1) || G.dialog || G.fadeState) return; const [x, y] = spot(e); G.drag = { id: e.pointerId, x, y, dx: 0, dy: 0, on: false, off, at: off ? null : [x, y], t: performance.now() }; };
+    const drop = tap => { const d = G.drag; G.drag = null; $('stick').hidden = true; if (d && tap && !d.on && d.at && performance.now() - d.t < 500 && !G.dialog && !G.fadeState) G.tapAt = d.at; }; // hardly moved: a tap on Hershey or one of the boys
+    addEventListener('pointermove', e => {
+      const d = G.drag; if (!d || e.pointerId !== d.id) return; const [x, y] = spot(e); let dx = x - d.x, dy = y - d.y, n = Math.hypot(dx, dy);
+      if (!d.on) { if (n < 16) return; d.on = true; if (d.off) d.off(); }
+      if (G.scene.swipe) { // one swipe = one lane, however long it is; swinging back without letting go counts as a new swipe
+        const way = Math.sign(dx); if (way === d.way) { d.x = x; return; } if (Math.abs(dx) > 34) { if (!G.dialog && !G.fadeState) G.tapX = way; d.x = x; d.way = way; } return;
+      }
+      if (n > 52) { d.x = x - dx / n * 52; d.y = y - dy / n * 52; dx *= 52 / n; dy *= 52 / n; n = 52; } // the circle follows a finger that goes far
+      Object.assign(d, { dx, dy }); const s = $('stick'); s.hidden = false; s.style.left = `calc(${d.x}*var(--u))`; s.style.top = `calc(${d.y}*var(--u))`; s.firstChild.style.transform = `translate(calc(${dx}*var(--u)),calc(${dy}*var(--u)))`;
+    });
+    for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (G.drag && e.pointerId === G.drag.id) drop(ev === 'pointerup'); });
+    addEventListener('blur', () => drop());
     for (const b of document.querySelectorAll('#pad button')) {
       const k = b.dataset.k;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); G.held[k] = true; press(k); });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); G.held[k] = true; press(k); if (k !== 'a') pull(e, () => off()); }); // sliding off an arrow turns into a drag
       const off = () => { b.classList.remove('on'); G.held[k] = false; };
       b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
     }
     // a click or tap on the picture itself, in the same units the scenes draw in
-    $('stage').addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS' || G.dialog || G.fadeState) return; const b = $('stage').getBoundingClientRect(); G.tapAt = [(e.clientX - b.left) / b.width * G.W, (e.clientY - b.top) / b.height * G.H]; });
+    $('stage').addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS' || G.dialog || G.fadeState) return; if (e.pointerType !== 'mouse' && G.scene.pad > 1) pull(e); else G.tapAt = spot(e); });
     $('hint').addEventListener('click', e => { e.currentTarget.blur(); press('a'); });
     $('dialog').addEventListener('click', e => { if (!e.target.closest('#choices button')) G.dialogKey('a'); });
     $('mute').addEventListener('click', e => { Sound.setMuted(!Sound.muted); e.currentTarget.textContent = Sound.muted ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); });
@@ -73,7 +88,7 @@ const G = {
       $('fade').style.opacity = F.phase === 0 ? F.t / Math.max(.01, F.out) : F.phase === 1 ? 1 : G.fadeState ? 1 - F.t / F.in : 0;
     }
     const busy = !!(G.dialog || F), h = G.held;
-    const inp = busy ? { x: 0, y: 0, busy } : { x: (h.right ? 1 : 0) - (h.left ? 1 : 0), y: (h.up ? 1 : 0) - (h.down ? 1 : 0), a: G.tap, jump: G.tap || G.tapUp, hold: h.a || h.up, tapY: G.tapY, tapX: G.tapX, at: G.tapAt };
+    const D = G.drag && G.drag.on && !G.scene.swipe ? G.pulled() : null, inp = busy ? { x: 0, y: 0, busy } : { x: D ? D[0] : (h.right ? 1 : 0) - (h.left ? 1 : 0), y: D ? D[1] : (h.up ? 1 : 0) - (h.down ? 1 : 0), a: G.tap, jump: G.tap || G.tapUp, hold: h.a || h.up, tapY: G.tapY, tapX: G.tapX, at: G.tapAt };
     G.tap = G.tapUp = false; G.tapY = G.tapX = 0; G.tapAt = null;
     if (G.scene) {
       G.scene.update(dt, inp);
@@ -86,6 +101,11 @@ const G = {
     if (G.shownFlowers !== G.flowers) $('hudN').textContent = G.shownFlowers = G.flowers;
   },
 
+  // which way the finger pulls: any angle where Mama can walk around, only left, right or straight down in the side-scrolling games
+  pulled() {
+    const { dx, dy } = G.drag, n = Math.hypot(dx, dy), s = G.scene; if (n < 12) return [0, 0];
+    return s.pad === 4 && !s.nes ? [dx / n, -dy / n] : dy > Math.abs(dx) * 1.6 ? [0, -1] : [Math.abs(dx) > 10 ? Math.sign(dx) : 0, 0];
+  },
   go(name, o = {}) {
     if (G.fadeState && G.fadeState.phase === 0) return;
     G.hint(''); G.caption('');
@@ -104,9 +124,9 @@ const G = {
   saved() { if (location.hash) return null; try { const q = JSON.parse(localStorage.getItem('story')); return q && G.scenes[q.name] ? q : null; } catch (e) { return null; } },
   finished() { if (!location.hash) try { localStorage.removeItem('story'); } catch (e) { /* nothing was saved */ } },
   setStyle(k) { G.style = k; try { localStorage.setItem('style', k); } catch (e) { /* not saved, still used */ } },
-  setPad() { const s = G.scene; $('pad').hidden = !(G.touch && s && s.pad); $('pad').className = s && s.pad === 4 ? '' : 'flat'; const a = $('pad').querySelector('.a'); a.textContent = (s && s.aLabel) || 'Go'; a.hidden = !!(s && s.noA); },
+  setPad() { const s = G.scene; $('pad').hidden = !(G.touch && s && s.pad); $('pad').className = s && s.pad === 4 ? '' : s && s.pad === 1 ? 'solo' : s && s.noA ? 'flat wide' : 'flat'; const a = $('pad').querySelector('.a'); a.textContent = (s && s.aLabel) || 'Go'; a.hidden = !!(s && s.noA); },
 
-  hint(txt, top) { const h = $('hint'); if (G.mode !== 'real') txt = txt.replace(/→/g, '>').replace(/←/g, '<').replace(/↑/g, 'up').replace(/↓/g, 'down').replace(/▼/g, 'down').replace(/▶/g, '>').replace(/◀/g, '<').replace(/▲/g, 'up'); const full = txt; if (h.dataset.t === full) return; h.dataset.t = full; h.hidden = !txt; h.textContent = txt; h.className = top || (G.touch && G.scene && G.scene.pad) ? 'top' : ''; },
+  hint(txt, top) { const h = $('hint'); if (G.mode === 'real') txt = txt.replace(/[▶◀▲▼]/g, '$&\uFE0E'); /* plain arrows, not emoji */ else txt = txt.replace(/→/g, '>').replace(/←/g, '<').replace(/↑/g, 'up').replace(/↓/g, 'down').replace(/▼/g, 'down').replace(/▶/g, '>').replace(/◀/g, '<').replace(/▲/g, 'up'); const full = txt; if (h.dataset.t === full) return; h.dataset.t = full; h.hidden = !txt; h.textContent = txt; h.className = top || (G.touch && G.scene && G.scene.pad) ? 'top' : ''; },
   key(verb) { return G.touch ? `Tap ${G.scene.pad && !G.scene.noA ? ((G.scene.aLabel) || 'Go') : 'here'} ${verb}` : `Press Space ${verb}`; },
   meter(label, k) { $('meter').hidden = label === null; if (label !== null) { $('meter').firstChild.textContent = label; $('meter').querySelector('i').style.width = clamp(k, 0, 1) * 100 + '%'; } },
   caption(txt) { $('caption').hidden = !txt; $('caption').textContent = txt || ''; $('caption').className = G.scene && G.scene.capTop ? 'top' : ''; },

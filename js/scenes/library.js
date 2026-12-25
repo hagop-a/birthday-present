@@ -5,7 +5,7 @@ G.scenes.library = {
   update(dt, inp) {
     const me = this.me; Walk.me(me, dt, this.done ? {} : inp, this.LIM, this.box ? this.obs : this.obs.slice(0, 4)); if (inp.busy || this.done) return;
     if (this.box) {
-      const near = Walk.near(me, this.BOX, 1.6); G.hint(near ? G.key('to pick up the box') : me.x < -4.4 ? (G.touch ? 'Hold ▶ to walk' : 'Hold → to walk') : '');
+      const near = Walk.near(me, this.BOX, 1.6); G.hint(near ? G.key('to pick up the box') : me.x < -4.4 ? (G.touch ? 'Drag your finger or hold ▶ to walk' : 'Hold → to walk') : '');
       if (near && inp.a) { Walk.look(me, this.BOX); Sound.fx('pick'); G.say([['mama', 'Look what was hiding in our mini library! A whole box of Magic Tree House books!'], ['mama', 'And the dinosaur one is right on top. I know exactly who needs this.']], () => { this.box = false; me.load = 'box'; Sound.fx('pick'); }); }
     } else { G.hint('Bring the box through the door to the other room'); if (Walk.near(me, this.DOOR, 1.05)) { this.done = true; G.go('home'); } }
   },

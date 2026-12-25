@@ -26,7 +26,7 @@ G.scenes.field = {
     this.fl.forEach((f, i) => { if (!f.got && Math.abs(f.z - P.z) < 1.15 && Math.abs(f.x - P.x) < 1.15) { f.got = .001; this.pops.push(i); G.flowers++; if (t - (this.lastFx || 0) > .06) { Sound.fx('flower', this.combo++); this.lastFx = t; } for (let k = 0; k < 4; k++) Object.assign(this.poll[(this.pi = ((this.pi || 0) + 1) % 80)], { x: f.x, y: f.y + .5, z: f.z, t: 0, a: Math.random() * TAU, v: 1 + Math.random() }); } });
     this.moved = this.pops; this.pops = this.pops.filter(i => (this.fl[i].got = Math.min(1, this.fl[i].got + dt * 2.2)) < 1);
     for (const b of this.poll) if ((b.t += dt) < .7) { b.x += Math.cos(b.a) * b.v * dt; b.z += Math.sin(b.a) * b.v * dt; b.y += (1.8 - b.t * 3) * dt; }
-    if (!G.dialog && this.free && !this.leaving) G.hint(P.z > 1 ? (G.touch ? 'Hold ▲ to run' : 'Hold ↑ to run. Steer with ← →') : P.z > -14 ? 'Run through the flowers to pick them!' : P.z < this.END + 26 ? 'Run into the gate!' : '', 'top');
+    if (!G.dialog && this.free && !this.leaving) G.hint(P.z > 1 ? (G.touch ? 'Drag up or hold ▲ to run' : 'Hold ↑ to run. Steer with ← →') : P.z > -14 ? 'Run through the flowers to pick them!' : P.z < this.END + 26 ? 'Run into the gate!' : '', 'top');
     if (!this.leaving && P.z < this.END + 1.8 && Math.abs(P.x) < 2.4) { this.leaving = true; Sound.fx('magic'); Sound.crowd(true); G.go('concert', { out: .8, hold: 3, text: 'Do you hear music?', in: 1.2 }); }
   },
 

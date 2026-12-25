@@ -5,7 +5,7 @@ G.scenes.title = {
   enter() {
     G.flowers = 0; G.hasHead = false; G.parts = null;
     $('title').hidden = false; $('titleName').textContent = FAMILY.mamaName;
-    $('howto').textContent = G.touch ? 'Buttons appear on the screen as you need them.' : 'Arrow keys to move. Space for everything else.';
+    $('howto').textContent = G.touch ? 'Drag your finger to walk, or use the arrows on the screen.' : 'Arrow keys to move. Space for everything else.';
     const q = this.old = G.saved(); $('cont').hidden = !q; $('cont').textContent = q ? `Continue: ${this.NAMES[q.name] || q.name}` : ''; $('cont').onclick = () => this.resume(); $('start').textContent = q ? 'Start over' : 'Start the story'; $('start').className = q ? 'small' : '';
     $('start').onclick = () => this.begin();
     for (const [id, k] of [['stPixel', 'pixel'], ['stReal', 'real']]) { const b = $(id), on = G.style === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); b.onclick = () => { b.blur(); this.pick(k); }; }

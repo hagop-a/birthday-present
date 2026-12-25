@@ -1,7 +1,7 @@
 /* Driving home into the sunset: steer left and right around the obstacles until you reach the drive-through.
    Three hearts. It starts as a quiet drive and ends as a fast one through rush-hour traffic; lose every heart and the level starts over. */
 G.scenes.dodge = {
-  music: 'race', pad: 2, noA: true, hud: true, dlgTop: true, pxTop: true, LANES: [-3.5, 0, 3.5], END: 1140, TOP: 62, GAP: .52,
+  music: 'race', pad: 2, noA: true, swipe: true, hud: true, dlgTop: true, pxTop: true, LANES: [-3.5, 0, 3.5], END: 1140, TOP: 62, GAP: .52,
   speed(s) { return lerp(17, this.TOP, clamp(s / this.END, 0, 1) ** 1.35) * FAMILY.drivingSpeed * this.ease; }, // slow at first, then faster and faster
   cx(s) { return (Math.sin(s * .011) * 16 + Math.sin(s * .027) * 4) * clamp(s / 90, 0, 1); },
   hy(s) { return Math.sin(s * .02) * 1.1 * clamp(s / 60, 0, 1); },
@@ -115,7 +115,7 @@ G.scenes.dodge = {
     if (go) {
       for (const o of this.obs) if (!o.hit && !this.inv && o.s - s < 2.9 && o.s - s > -1 && near(o)) this.bump(o);
       this.fl = this.fl.filter(f => { if (Math.abs(f.s - s) < 2.6 && near(f)) { G.flowers++; this.pops.push({ s: f.s, lat: this.LANES[f.lane], p: f.m && f.m.position.clone(), t: 0 }); if (f.m) this.s3.remove(f.m); Sound.fx('flower', this.combo++); return false; } return true; });
-      if (s > this.END - 38) { this.mode = 'arrive'; this.arrive(); } G.hint(s < 62 ? (G.touch ? 'Tap ◀ ▶ to steer around things!' : 'Press ← → to steer around things!') : '');
+      if (s > this.END - 38) { this.mode = 'arrive'; this.arrive(); } G.hint(s < 62 ? (G.touch ? 'Swipe, or tap ◀ ▶, to steer around things!' : 'Press ← → to steer around things!') : '');
     }
     for (const o of this.obs) { if (o.kind === 'car') { this.drive(o, dt, t); continue; } if (o.roam && !o.hit) o.lat = lerp(this.LANES[o.roam[0]], this.LANES[o.roam[1]], Math.sin(t * o.pace + o.ph) * .5 + .5); if (o.hit) o.t += dt; }
     this.pops = this.pops.filter(q => (q.t += dt) < .6); if (this.bubble && (this.bubble.t -= dt) <= 0) this.bubble = null; G.meter(go && s > 66 ? 'Drive-through' : null, s / (this.END - 38));

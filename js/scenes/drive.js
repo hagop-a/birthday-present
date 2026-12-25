@@ -8,7 +8,7 @@ G.scenes.drive = {
     const next = this.STOPS[this.stop], want = this.leaving ? 330 : inp.x > 0 ? 330 : 0; this.v = lerp(this.v, want, 1 - Math.exp(-4 * dt)); if (next && this.x > next - 130) this.v = Math.min(this.v, Math.max(30, (next - this.x) * 2.6)); if (inp.busy && !this.leaving) this.v = 0;
     this.x += this.v * dt; 
     if (next && this.x >= next) { this.x = next; this.v = 0; this.stop++; G.hint(''); this['stop' + this.stop](); return; }
-    if (!inp.busy) G.hint(this.x < 1560 ? (G.touch ? 'Hold ▶ to drive' : 'Hold → to drive') : this.stop === 2 ? 'Home we go! →' : '', 'top');
+    if (!inp.busy) G.hint(this.x < 1560 ? (G.touch ? 'Drag or hold ▶ to drive' : 'Hold → to drive') : this.stop === 2 ? 'Home we go! →' : '', 'top');
     if (this.x > 3060 && !this.leaving) { this.leaving = true; G.go('decorate', { text: 'Back home, the kitchen table turned into an art studio.', hold: 2 }); }
   },
   stop1() { G.say([['worker', 'Welcome to Wendy’s and Tim Hortons! What can I get for you?'], ['mama', 'What do you guys want?'], ['hagop', 'Can we get the 4 for 4?'], ['mardig', 'Me too! 4 for 4!'], ['christopher', '4 for 4s for EVERYBODY!'], ['mama', 'Okay, three 4 for 4s, please. One second...']], () => this.askFrosty(0)); },

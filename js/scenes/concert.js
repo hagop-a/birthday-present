@@ -1,6 +1,6 @@
 /* The Big Time Rush show: four singers, light beams, and a crowd that jumps on the beat. */
 G.scenes.concert = {
-  music: 'concert', pad: 2, aLabel: 'Jump', pxTop: true,
+  music: 'concert', pad: 1, aLabel: 'Jump', pxTop: true,
   BAND: [['#e0b465', '#a457e0', '#2a2a38'], ['#5a3a26', '#e2503f', '#2a2a38'], ['#241a18', '#36b8ff', '#e8e4f0'], ['#3a261d', '#ffd45c', '#2a2a38']].map(([hair, shirt, pants], i) => ({ size: 1, skin: i === 2 ? '#d9a27a' : '#f0c09a', hair, hairStyle: 'short', shirt, pants })),
   FAM: [['mardig', -1.75, 2.2], ['christopher', -.85, 2.2], ['mama', .1, 2.2], ['hagop', 1.05, 2.2], ['baba', 2.05, 2.7]],
   enter() {

@@ -3,7 +3,7 @@
 A birthday game. Open `index.html` in any browser. Nothing to install, works offline.
 
 - **Computer:** arrow keys to move, Space to jump, talk and pick things up.
-- **Phone or tablet:** buttons appear on screen. Hold it sideways. (The phone needs a web link, so host the folder first, e.g. with GitHub Pages.)
+- **Phone or tablet:** put a finger anywhere and drag the way Mama should go, or use the arrows on the screen. In the driving game, one swipe changes one lane. Hold it sideways. (The phone needs a web link, so host the folder first, e.g. with GitHub Pages.)
 
 **Stopping halfway:** the game remembers the last chapter in this browser, and the home screen then shows *Continue*. Finishing the story clears it.
 

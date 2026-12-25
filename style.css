@@ -7,8 +7,8 @@
 html,body{margin:0;height:100%;background:#1c1426;overflow:hidden;font:500 16px Fredoka,"Trebuchet MS",sans-serif;color:#3a2438;
   user-select:none;-webkit-user-select:none;touch-action:none}
 /* --u is one game pixel: everything over the canvas scales with the stage */
-#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000}
-#stage canvas{display:block}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000;touch-action:none}
+#stage canvas{display:block;touch-action:none}
 #c2,#c3{position:absolute;inset:0;width:100%;height:100%}
 button{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:0;touch-action:none}
 button:focus-visible{outline:calc(3*var(--u)) solid #fff;outline-offset:calc(2*var(--u))}
@@ -66,14 +66,21 @@ h1{font:400 calc(70*var(--u))/1 Chewy,Fredoka,sans-serif;margin:0;color:#fff;tex
 #fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;display:grid;place-items:center}
 #fade p{color:#fff;font-size:calc(28*var(--u));text-align:center;padding:0 10%}
 
-#pad .dir{position:absolute;left:calc(14*var(--u));bottom:calc(12*var(--u));width:calc(176*var(--u));height:calc(176*var(--u))}
-#pad button{position:absolute;width:calc(62*var(--u));height:calc(62*var(--u));border-radius:calc(18*var(--u));background:#fff9;border:calc(3*var(--u)) solid #3a2438;font-size:calc(22*var(--u))}
-#pad button.on{background:#ffd45c}
-#pad [data-k=up]{left:calc(57*var(--u));top:0}#pad [data-k=down]{left:calc(57*var(--u));bottom:0}
-#pad [data-k=left]{left:0;top:calc(57*var(--u))}#pad [data-k=right]{right:0;top:calc(57*var(--u))}
-#pad.flat [data-k=up],#pad.flat [data-k=down]{display:none}
-#pad.flat [data-k=left],#pad.flat [data-k=right]{top:auto;bottom:0;width:calc(78*var(--u));height:calc(78*var(--u))}
-#pad button.a{right:calc(18*var(--u));bottom:calc(16*var(--u));width:calc(96*var(--u));height:calc(96*var(--u));border-radius:50%}
+/* the arrows sit in the middle like on a keyboard, see-through because the game goes on behind them */
+#pad .dir{position:absolute;left:50%;bottom:calc(12*var(--u));width:calc(256*var(--u));height:calc(168*var(--u));transform:translateX(-50%);pointer-events:none;transition:opacity .15s}
+#pad button{position:absolute;width:calc(80*var(--u));height:calc(80*var(--u));border-radius:calc(20*var(--u));background:#ffffff6b;border:calc(3*var(--u)) solid #3a24388c;font-size:calc(22*var(--u));padding:0;display:grid;place-items:center;pointer-events:auto}
+#pad .dir button::before{content:'';width:calc(30*var(--u));height:calc(30*var(--u));background:#3a2438d9;clip-path:polygon(50% 12%,96% 88%,4% 88%)}
+#pad [data-k=left]::before{transform:rotate(-90deg)}#pad [data-k=right]::before{transform:rotate(90deg)}#pad [data-k=down]::before{transform:rotate(180deg)}
+#pad button.on{background:#ffd45cd9}
+#pad [data-k=up],#pad [data-k=down]{left:calc(88*var(--u))}#pad [data-k=up]{top:0}#pad [data-k=down],#pad [data-k=left],#pad [data-k=right]{bottom:0}#pad [data-k=left]{left:0}#pad [data-k=right]{right:0}
+#pad.flat [data-k=up],#pad.flat [data-k=down],#pad.solo .dir{display:none}
+#pad.flat .dir{width:calc(224*var(--u));height:calc(92*var(--u))}#pad.flat .dir button{width:calc(100*var(--u));height:calc(92*var(--u))}
+#pad.flat.wide .dir{width:calc(500*var(--u))} /* room for the van in between */
+/* where the finger went down, and which way it is pulling */
+#stick{position:absolute;width:calc(120*var(--u));height:calc(120*var(--u));margin:calc(-60*var(--u)) 0 0 calc(-60*var(--u));border-radius:50%;background:#ffffff33;border:calc(3*var(--u)) solid #ffffff99;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:calc(54*var(--u));height:calc(54*var(--u));margin:calc(-27*var(--u)) 0 0 calc(-27*var(--u));border-radius:50%;background:#ffffffa6;border:calc(3*var(--u)) solid #3a24388c}
+#pad:has(#stick:not([hidden])) .dir{opacity:.35}
+#pad button.a{background:#fff9;border-color:#3a2438;right:calc(18*var(--u));bottom:calc(16*var(--u));width:calc(96*var(--u));height:calc(96*var(--u));border-radius:50%}
 #rotate{display:none;position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-size:20px}
 @media(orientation:portrait) and (max-width:700px){#rotate{display:block}}
 /* home screen: pick a look */
