@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mama and the Dinosaur Book</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c3"></canvas>
+  <canvas id="c2"></canvas>
+
+  <div id="hud" hidden><canvas id="hudFlower" width="56" height="56"></canvas><span id="hudN">0</span></div>
+  <div id="meter" hidden><span>Cheer!</span><div><i></i></div></div>
+  <div id="caption" hidden></div>
+  <button id="hint" hidden></button>
+
+  <div id="title" hidden>
+    <h1>Mama and the<br>Dinosaur Book</h1>
+    <p>A birthday adventure for <b id="titleName"></b></p>
+    <button id="start">Start the story</button>
+    <small id="howto"></small>
+  </div>
+
+  <div id="card" hidden>
+    <h1 id="cardTitle"></h1>
+    <p id="cardMsg"></p>
+    <p id="cardStat"></p>
+    <button id="again">Play again</button>
+  </div>
+
+  <div id="dialog" hidden>
+    <canvas id="face" width="176" height="176"></canvas>
+    <div class="body"><b id="who"></b><p id="line"></p><div id="choices"></div></div>
+    <span id="more">▼</span>
+  </div>
+
+  <div id="pad" hidden>
+    <div class="dir">
+      <button data-k="up">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button>
+    </div>
+    <button class="a" data-k="a">Go</button>
+  </div>
+  <div id="fade"><p></p></div>
+  <button id="mute" aria-label="Sound on or off">Sound on</button>
+</div>
+<div id="rotate">Turn your phone sideways to play</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/models3d.js"></script>
+<script src="js/scenes/title.js"></script>
+<script src="js/scenes/library.js"></script>
+<script src="js/scenes/home.js"></script>
+<script src="js/scenes/book.js"></script>
+<script src="js/scenes/dinoworld.js"></script>
+<script src="js/scenes/field.js"></script>
+<script src="js/scenes/concert.js"></script>
+<script src="js/scenes/finale.js"></script>
+<script>G.boot();</script>
+</body>
+</html>

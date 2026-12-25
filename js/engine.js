@@ -1,0 +1,133 @@
+/* Scene manager, input, dialogue, fades. Scenes are { enter, update(dt, input), draw(c), leave }. */
+const $ = id => document.getElementById(id);
+const G = {
+  W: 960, H: 540, scenes: {}, scene: null, name: '', flowers: 0, hasHead: false, time: 0,
+  held: {}, tap: false, dialog: null, fadeState: null, touch: matchMedia('(pointer:coarse)').matches,
+
+  boot() {
+    G.c2 = $('c2'); G.ctx = G.c2.getContext('2d'); G.c3 = $('c3');
+    const f = $('hudFlower').getContext('2d'); f.scale(1.9, 1.9); Art.flower(f, 14.7, 15.5, .85);
+    G.resize(); addEventListener('resize', G.resize);
+    G.bindInput();
+    let last = performance.now();
+    const loop = now => { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; G.frame(dt); };
+    // jump straight to a chapter while testing: index.html#field, #concert, ...
+    const start = () => G.go(G.scenes[location.hash.slice(1)] ? location.hash.slice(1) : 'title', { out: 0 });
+    Promise.race([document.fonts ? Promise.all(['40px Chewy', '500 20px Fredoka', '600 20px Fredoka'].map(f => document.fonts.load(f))) : 0, new Promise(r => setTimeout(r, 1500))]).catch(() => 0).then(() => { start(); requestAnimationFrame(loop); });
+  },
+
+  resize() {
+    const vw = innerWidth, vh = innerHeight, asp = clamp(vw / vh, 1.4, 2.2);
+    let h = vh, w = h * asp; if (w > vw) { w = vw; h = w / asp; }
+    G.W = 540 * asp; G.k = h / 540; G.dpr = Math.min(2, devicePixelRatio || 1);
+    const st = $('stage').style; st.width = w + 'px'; st.height = h + 'px'; st.setProperty('--u', G.k + 'px');
+    G.c2.width = w * G.dpr; G.c2.height = h * G.dpr; G.px = [w, h];
+    if (window.World3D && World3D.renderer) World3D.resize();
+  },
+
+  bindInput() {
+    const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'a', Enter: 'a', KeyE: 'a', KeyZ: 'a' };
+    const press = k => { if (G.fadeState) return; if (G.dialog) { G.dialogKey(k); return; } if (k === 'a') G.tap = true; if (k === 'up') G.tapUp = true; };
+    // browsers only allow sound after the first key press or tap
+    const wake = () => { if (Sound.unlock() && G.scene && G.scene.music) Sound.play(G.scene.music); };
+    for (const ev of ['keydown', 'pointerdown', 'touchend']) addEventListener(ev, wake, true);
+    addEventListener('keydown', e => {
+      const k = map[e.code]; if (!k) return;
+      if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return; // let focused buttons click normally
+      e.preventDefault(); if (!e.repeat) press(k); G.held[k] = true;
+    });
+    addEventListener('keyup', e => { const k = map[e.code]; if (k) G.held[k] = false; });
+    addEventListener('blur', () => { G.held = {}; });
+    addEventListener('touchstart', () => { if (!G.touch) { G.touch = true; G.setPad(); } }, { passive: true });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    for (const b of document.querySelectorAll('#pad button')) {
+      const k = b.dataset.k;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); G.held[k] = true; press(k); });
+      const off = () => { b.classList.remove('on'); G.held[k] = false; };
+      b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    }
+    $('hint').addEventListener('click', e => { e.currentTarget.blur(); press('a'); });
+    $('dialog').addEventListener('click', e => { if (!e.target.closest('#choices button')) G.dialogKey('a'); });
+    $('mute').addEventListener('click', e => { Sound.setMuted(!Sound.muted); e.currentTarget.textContent = Sound.muted ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); });
+  },
+
+  frame(dt) {
+    G.time += dt;
+    const F = G.fadeState;
+    if (F) {
+      F.t += dt;
+      if (F.phase === 0 && F.t >= F.out) { F.phase = 1; F.t = 0; G.swap(F.name, F.data); }
+      else if (F.phase === 1 && F.t >= F.hold) { F.phase = 2; F.t = 0; $('fade').firstChild.textContent = ''; }
+      else if (F.phase === 2 && F.t >= F.in) { G.fadeState = null; }
+      $('fade').style.opacity = F.phase === 0 ? F.t / Math.max(.01, F.out) : F.phase === 1 ? 1 : G.fadeState ? 1 - F.t / F.in : 0;
+    }
+    const busy = !!(G.dialog || F), h = G.held;
+    const inp = busy ? { x: 0, y: 0, busy } : { x: (h.right ? 1 : 0) - (h.left ? 1 : 0), y: (h.up ? 1 : 0) - (h.down ? 1 : 0), a: G.tap, jump: G.tap || G.tapUp, hold: h.a || h.up };
+    G.tap = G.tapUp = false;
+    if (G.scene) {
+      G.scene.update(dt, inp);
+      const c = G.ctx, s = G.k * G.dpr;
+      c.setTransform(s, 0, 0, s, 0, 0); if (G.scene.three) c.clearRect(0, 0, G.W, G.H);
+      G.scene.draw(c, dt);
+    }
+    if (G.dialog) G.dialogTick(dt);
+    if (G.shownFlowers !== G.flowers) $('hudN').textContent = G.shownFlowers = G.flowers;
+  },
+
+  go(name, o = {}) {
+    if (G.fadeState && G.fadeState.phase === 0) return;
+    G.hint(''); G.caption('');
+    const f = $('fade'); f.style.background = o.color || '#000'; f.firstChild.textContent = o.text || ''; f.firstChild.style.color = o.color === '#fff' ? '#7a3bb0' : '#fff';
+    G.fadeState = { phase: 0, t: 0, out: o.out ?? .6, hold: o.hold ?? .15, in: o.in ?? .7, name, data: o.data };
+  },
+  swap(name, data) {
+    if (G.scene && G.scene.leave) G.scene.leave();
+    G.name = name; const s = G.scene = G.scenes[name]; G.closeDialog(); G.hint(''); G.caption(''); $('meter').hidden = true;
+    $('hud').hidden = !s.hud; G.c3.style.visibility = s.three ? 'visible' : 'hidden';
+    if (s.music) Sound.play(s.music);
+    G.setPad(); s.enter(data);
+  },
+  setPad() { const s = G.scene; $('pad').hidden = !(G.touch && s && s.pad); $('pad').className = s && s.pad === 4 ? '' : 'flat'; const a = $('pad').querySelector('.a'); a.textContent = (s && s.aLabel) || 'Go'; a.hidden = !!(s && s.noA); },
+
+  hint(txt, top) { const h = $('hint'), full = txt; if (h.dataset.t === full) return; h.dataset.t = full; h.hidden = !txt; h.textContent = txt; h.className = top || (G.touch && G.scene && G.scene.pad) ? 'top' : ''; },
+  key(verb) { return G.touch ? `Tap ${G.scene.pad && !G.scene.noA ? ((G.scene.aLabel) || 'Go') : 'here'} ${verb}` : `Press Space ${verb}`; },
+  caption(txt) { $('caption').hidden = !txt; $('caption').textContent = txt || ''; $('caption').className = G.scene && G.scene.capTop ? 'top' : ''; },
+
+  // say([[who, text], ...], then)
+  say(lines, then) { G.dialog = { lines, i: 0, then }; G.dialogShow(); },
+  // ask(who, text, ['Yes', 'No'], index => {})
+  ask(who, text, choices, then) { G.dialog = { lines: [[who, text]], i: 0, choices, sel: 0, then }; G.dialogShow(); },
+  dialogShow() {
+    G.hint('');
+    const d = G.dialog, [who, text] = d.lines[d.i]; d.text = text; d.n = 0; d.done = false;
+    $('dialog').hidden = false; $('dialog').className = G.scene.dlgTop ? 'top' : ''; // keep the box off the characters
+    $('choices').replaceChildren(); $('line').textContent = ''; $('more').hidden = true; $('pad').style.visibility = 'hidden';
+    const dog = who === 'dog', L = FAMILY.looks[who];
+    $('who').textContent = dog ? (FAMILY.dogName || 'The poodle') : L ? L.name : who; $('face').hidden = !(dog || L);
+    const f = $('face').getContext('2d'); f.clearRect(0, 0, 176, 176); f.save(); f.scale(3, 3);
+    if (dog) Art.dog(f, 12, 72, { s: 1.15, happy: 1 }); else if (L) Art.person(f, 29, 30 + 78 * .95, who, { front: 1, s: .95 / L.size, noShadow: 1, t: 1, happy: d.happy }); f.restore();
+  },
+  dialogTick(dt) {
+    const d = G.dialog; if (d.done) return;
+    const before = d.n | 0; d.n += dt * 48; if ((d.n | 0) !== before) { $('line').textContent = d.text.slice(0, d.n | 0); if ((d.n | 0) % 3 === 0) Sound.fx('talk', d.n | 0); }
+    if (d.n >= d.text.length) G.dialogFull();
+  },
+  dialogFull() {
+    const d = G.dialog; d.done = true; $('line').textContent = d.text;
+    if (d.choices && d.i === d.lines.length - 1) $('choices').replaceChildren(...d.choices.map((t, i) => { const b = document.createElement('button'); b.textContent = t; b.className = i === d.sel ? 'on' : ''; b.onclick = () => G.dialogEnd(i); b.onpointerenter = () => { d.sel = i; G.markChoice(); }; return b; }));
+    else $('more').hidden = false;
+  },
+  markChoice() { [...$('choices').children].forEach((b, i) => { b.className = i === G.dialog.sel ? 'on' : ''; }); },
+  dialogKey(k) {
+    const d = G.dialog; if (!d) return;
+    if (!d.done) { if (k === 'a') G.dialogFull(); return; }
+    if (d.choices && d.i === d.lines.length - 1) { const n = d.choices.length; if (k === 'left' || k === 'up') d.sel = (d.sel + n - 1) % n; if (k === 'right' || k === 'down') d.sel = (d.sel + 1) % n; G.markChoice(); if (k === 'a') G.dialogEnd(d.sel); return; }
+    if (k !== 'a') return;
+    if (++d.i < d.lines.length) G.dialogShow(); else G.dialogEnd();
+  },
+  dialogEnd(i) { const d = G.dialog; G.closeDialog(); if (d.then) d.then(i); },
+  closeDialog() { G.dialog = null; $('dialog').hidden = true; $('pad').style.visibility = ''; },
+
+  // a 2D backdrop painted once at high resolution and reused
+  paint(w, h, fn) { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const c = cv.getContext('2d'); c.scale(2, 2); fn(c); return { draw: (g, x, y) => g.drawImage(cv, x, y, w, h) }; }
+};
