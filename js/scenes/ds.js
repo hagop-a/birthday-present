@@ -17,12 +17,12 @@ G.scenes.ds = {
     const me = this.me; Walk.me(me, dt, this.done ? {} : inp, Room.LIM, this.dog.follow ? this.obs : [...this.obs, [this.dog.x, this.dog.z, .75]]); Pup.step(this.dog, me, dt, this.obs); if (this.chat) Room.sitIn(me, dt); for (const k of this.kids) if (k.turn) Walk.look(k, me, dt); if (inp.busy || this.done) return;
     const left = this.kids.filter(k => k.load), kid = left.filter(k => Walk.near(me, k, 1.5)).sort((a, b) => Math.hypot(me.x - a.x, me.z - a.z) - Math.hypot(me.x - b.x, me.z - b.z))[0], baba = !kid && Walk.near(me, Room.SPOT, 1.7), N = FAMILY.consoleName, pup = !kid && !baba && Walk.near(me, this.dog, 1.9);
     if (Pup.clicked(this.dog, inp) || pup && inp.a) return this.pet();
-    G.hint(pup && !this.dog.follow ? G.key('to pet ' + (FAMILY.dogName || 'the poodle')) : kid ? G.key(`to ask ${FAMILY.looks[kid.who].name} for the ${N}`) : baba ? G.key('to talk to Baba') : this.got.length ? `${N}s collected: ${this.got.length} of 3` : `Collect everyone's ${N} →`);
+    G.hint(pup && !this.dog.follow ? G.key('to pet ' + (FAMILY.dogName || 'the poodle')) : kid ? G.key(`to ask ${FAMILY.looks[kid.who].name} for the ${N}`) : baba ? G.key('to talk to Baba') : this.got.length ? `${N}es collected: ${this.got.length} of 3` : `Collect everyone's ${N} →`);
     if (!inp.a) return;
     if (baba) { this.chat = true; G.say([['mama', 'Baba... no devices during the school week.'], ['baba', 'I’m not in school! And I’m one move away from beating this Candy Crush level.'], ['mama', 'You said that at level 200.']], () => { this.chat = false; }); }
     if (kid) { Walk.look(me, kid); kid.turn = true; G.say(kid.lines, () => { this.got.push(kid.col); kid.load = null; Sound.fx('pick'); if (this.got.length === 3) this.finish(); }); }
   },
-  pet() { Pup.woof(this.dog, this.me); if (this.met) return; this.met = true; G.say([['dog', 'Woof! Woof!'], ['mama', `Come on, ${FAMILY.dogName || 'pup'}. You can help me find the ${FAMILY.consoleName}s.`]]); },
+  pet() { Pup.woof(this.dog, this.me); if (this.met) return; this.met = true; G.say([['dog', 'Woof! Woof!'], ['mama', `Come on, ${FAMILY.dogName || 'pup'}. You can help me find the ${FAMILY.consoleName}es.`]]); },
   finish() {
     this.done = true; const mine = FAMILY.looks.hagop.name;
     G.say([['christopher', 'Mamaaaa! What are we supposed to do NOW?'], ['mama', 'You’ll thank me in 10 years.'], ['hagop', 'I guess I could work on my book report. My poster only has a title and labels...'],

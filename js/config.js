@@ -6,7 +6,7 @@ const FAMILY = {
 
   dogName: 'Hershey',
 
-  consoleName: 'DS3',       // what Mama collects on school nights
+  consoleName: '3DS',       // what Mama collects on school nights
   soccerTries: 3,           // misses allowed in the shoot-out before it starts over
   soccerColor: '#2f6fd0',   // Mardig and Hagop's team shirts
   carColor: '#b9c4d0',      // the family car
