@@ -42,12 +42,12 @@ const Dining = {
     const h = X(-12.4); R('#c89838', h, 0, 1, 10); R('#302838', h - 17, 10, 35, 4); R('#e8c050', h - 16, 11, 33, 2); for (let i = -2; i <= 2; i++) { R('#fff8d0', h + i * 8 - 1, 5, 3, 5); R('#ffffff', h + i * 8, 6, 1, 3); R('#c8e8f8', h + i * 8, 14, 1, 3 + (i + 2) % 2 * 2); }
     for (const x of [-13.7, -12.4, -11.1]) this.seat(R, X(x), 71); // chairs tucked in behind
   },
-  // one tall window in the back wall. view = a painted yard shared by n windows, i = which part of it shows here; half = a white bar across the middle
+  // one tall window in the back wall. view = a painted yard shared by n windows, i = which part of it shows here; half = a white bar from top to bottom, down the middle
   window(k, x, view, i, n, half) {
     const w = 2, h = 4.9, y = 3.2, z = -4, white = k.m('#faf5ea', { rough: .6 }), geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, (i + uv.getX(q) * .82 + .09) / n); k.add(geo, k.m('#ffffff', { map: view, glow: 1 }), x, y, z + .05);
-    for (const [a, b, c2, d] of [[w + .36, .18, 0, h / 2 + .05], [w + .5, .16, 0, -h / 2 - .04], [.18, h + .1, -w / 2 - .05, 0], [.18, h + .1, w / 2 + .05, 0], ...(half ? [[w, .16, 0, 0]] : [])]) k.box(a, b, .15, white, x + c2, y + d, z + .1);
+    for (const [a, b, c2, d] of [[w + .36, .18, 0, h / 2 + .05], [w + .5, .16, 0, -h / 2 - .04], [.18, h + .1, -w / 2 - .05, 0], [.18, h + .1, w / 2 + .05, 0], ...(half ? [[.14, h, 0, 0]] : [])]) k.box(a, b, .15, white, x + c2, y + d, z + .1);
   },
-  windowPixels(g, x, off, half) { const R = (...q) => Pix.R(g, ...q); Pix.B(g, '#f8f0e0', x - 15, 1, 30, 48); Yard.pixels(R, x - 12, 4, 24, 42, off); R('#c8b898', x - 14, 46, 28, 1); if (half) { R('#f8f0e0', x - 12, 23, 24, 3); R('#c8b898', x - 12, 26, 24, 1); } },
+  windowPixels(g, x, off, half) { const R = (...q) => Pix.R(g, ...q); Pix.B(g, '#f8f0e0', x - 15, 1, 30, 48); Yard.pixels(R, x - 12, 4, 24, 42, off); R('#c8b898', x - 14, 46, 28, 1); if (half) { R('#f8f0e0', x - 1, 4, 2, 42); R('#c8b898', x + 1, 4, 1, 42); } },
   seat(R, x, y) { R('#302838', x - 8, y - 23, 17, 24); R('#7c4c30', x - 7, y - 22, 15, 22); for (const k of [-4, 0, 4]) R('#4a2c20', x + k - 1, y - 17, 2, 14); R('#a06a40', x - 7, y - 22, 15, 2); },
   smoke(R, x, y, t, n = 5) { for (let i = 0; i < n; i++) { const q = (t * .28 + i / n) % 1, s = 2 + q * 5 | 0; if (q > .85) continue; const a = x + Math.sin(q * 5 + i * 2) * 4 * q, b = y - q * 30; R(q < .45 ? '#f4f4fc' : '#d4dce4', a - s / 2, b, s, s - 1); R('#ffffff', a - s / 2 + 1, b - 1, s - 2, 1); } },
   // drawn at Baba's own depth, so Mama can walk in front of all of it
