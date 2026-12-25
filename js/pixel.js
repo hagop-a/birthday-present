@@ -1,4 +1,4 @@
-/* The Pokémon look: hand-placed pixel sprites on a tiny canvas that the engine scales up. */
+/* The Retro look: hand-placed pixel sprites on a tiny canvas that the engine scales up. */
 const Pix = {
   FRONT: ['....KKKKKKKK....', '...KHHHHHHHHK...', '..KHHhhHHHHHHK..', '..KHhhHHHHHHHK..', '.KHHHHHHHHHHHHK.', '.KHHHHSHHHSHHHK.', '.KHHSSSSSSSSHHK.', '.KHSSESSSSESSHK.', '.KKSSESSSSESSKK.', '..KSRSSSSSSRSK..', '...KSSSssSSSK...', '...KKKKKKKKKK...', '..KCCCCCCCCCCK..', '.KSKCCCCCCCCKSK.', '.KSKCCCCCCCCKSK.', '..KKccccccccKK..', '...KPPPPPPPPK...', '...KPPPKKPPPK...', '...KBBBKKBBBK...', '....KKK..KKK....'],
   SIDE: ['....KKKKKKK.....', '...KHHHHHHHK....', '..KHHhhHHHHHK...', '..KHhhHHHHHHK...', '.KHHHHHHHHHHHK..', '.KHHHHHHHHSSHK..', '.KHHHHSHSSSSSK..', '.KHHHHSSSSESSK..', '..KHHSSSSSESSK..', '..KKHSSSSRSSSK..', '....KSSSSSSSK...', '....KKKKKKKK....', '...KCCCCCCCK....', '...KCCSSCCCK....', '...KCCSSCCCK....', '...KccccccCK....', '...KPPPPPPPK....', '...KPPPKPPPK....', '...KBBBKBBBBK...', '....KKK.KKKK....'],

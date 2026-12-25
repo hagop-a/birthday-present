@@ -1,6 +1,6 @@
 /* Scene manager, input, dialogue, fades.
    A scene is { enter(data), update(dt, input), leave } plus two ways to draw it:
-     pixel(g, W, H, t, dt)      the Pokémon look, on a tiny canvas (scene.low = its height, usually 180)
+     pixel(g, W, H, t, dt)      the Retro look, on a tiny canvas (scene.low = its height, usually 180)
      build() + real(view, dt)   the realistic look: build returns a Kit (js/kit.js), real moves things each frame
      over(c, dt)                optional 2D drawing on top of the realistic look
    nes: true means the scene is always pixels, whatever style was chosen (the dinosaur level). */

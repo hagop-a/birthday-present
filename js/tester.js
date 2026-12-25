@@ -63,7 +63,7 @@ G.scenes.test = {
     Tester.start(); if (this.el) this.el.remove(); const el = this.el = document.createElement('div'), T = Tester, mk = (tag, cls, txt, to) => { const q = document.createElement(tag); q.className = cls; q.textContent = txt; to.append(q); return q; }; el.id = 'test';
     const top = mk('div', 'top', '', el); mk('h2', '', 'Test menu', top);
     const pick = (txt, tip, on, fn) => { const b = mk('button', 'opt' + (on() ? ' on' : ''), txt, top); b.title = tip; b.setAttribute('aria-pressed', on()); b.onclick = () => { fn(); this.enter(); [...this.el.querySelectorAll('.opt')].find(q => q.textContent === txt).focus({ focusVisible: false }); }; };
-    pick('Pokémon', 'Pokémon style', () => G.style === 'pixel', () => G.setStyle('pixel')); pick('Realistic', 'Realistic style', () => G.style === 'real', () => G.setStyle('real'));
+    pick('Retro', 'Retro style', () => G.style === 'pixel', () => G.setStyle('pixel')); pick('Realistic', 'Realistic style', () => G.style === 'real', () => G.setStyle('real'));
     pick('Skip talking', 'Close every speech bubble at once. Questions still wait for you.', () => T.skip, () => { T.skip = !T.skip; T.save(); }); pick('Can’t lose', 'Hearts and lives never run out', () => T.safe, () => { T.safe = !T.safe; T.save(); });
     const grid = mk('div', 'grid', '', el);
     T.LIST.forEach(([name, label, about, jumps = []], i) => {

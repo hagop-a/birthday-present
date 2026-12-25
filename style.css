@@ -77,10 +77,10 @@ h1{font:400 calc(70*var(--u))/1 Chewy,Fredoka,sans-serif;margin:0;color:#fff;tex
 #rotate{display:none;position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-size:20px}
 @media(orientation:portrait) and (max-width:700px){#rotate{display:block}}
 /* home screen: pick a look */
-#styles{display:flex;gap:calc(12*var(--u));margin:0 0 calc(18*var(--u))}
+#styles{display:flex;align-items:center;gap:calc(12*var(--u));margin:0 0 calc(18*var(--u))}
 #title #styles button{background:#fff9ec;font-size:calc(19*var(--u));padding:calc(8*var(--u)) calc(18*var(--u));box-shadow:none;border-radius:calc(14*var(--u));opacity:.86;transform:none}
 #title #styles button.on{background:#bfe8f5;opacity:1;outline:calc(4*var(--u)) solid #fff}
-#styles span{display:block;font-size:calc(14*var(--u));font-weight:500}
+#stLabel{color:#fff;background:#3a2438;font-size:calc(18*var(--u));font-weight:600;padding:calc(8*var(--u)) calc(16*var(--u));border:calc(4*var(--u)) solid #3a2438;border-radius:calc(14*var(--u))}
 
 /* the pixel look: square corners, one blocky font */
 .px button,.px #hud,.px #hint,.px #dialog,.px #caption,.px #meter,.px h1,.px p,.px small,.px #fade p{font-family:PressStart,monospace;font-weight:400}
@@ -98,7 +98,7 @@ h1{font:400 calc(70*var(--u))/1 Chewy,Fredoka,sans-serif;margin:0;color:#fff;tex
 .px #fade p{font-size:calc(19*var(--u));line-height:1.9}
 .px h1{font-size:calc(38*var(--u));line-height:1.45;text-shadow:calc(3*var(--u)) calc(3*var(--u)) 0 #302838,calc(-3*var(--u)) 0 0 #302838,0 calc(-3*var(--u)) 0 #302838}
 .px #title p{font-size:calc(15*var(--u));line-height:1.7}.px #title button{font-size:calc(17*var(--u));border-radius:calc(4*var(--u))}.px #title small{font-size:calc(11*var(--u));line-height:1.7}
-.px #title #styles button{font-size:calc(14*var(--u));border-radius:calc(4*var(--u))}.px #styles span{font-size:calc(9*var(--u));margin-top:calc(6*var(--u))}
+.px #title #styles button{font-size:calc(14*var(--u));border-radius:calc(4*var(--u))}.px #stLabel{font-family:PressStart,monospace;font-size:calc(13*var(--u));font-weight:400;border-radius:calc(4*var(--u))}
 .px #card h1{font-size:calc(30*var(--u))}.px #card p{font-size:calc(13*var(--u));line-height:1.75}.px #card #cardStat{font-size:calc(12*var(--u))}.px #card button{font-size:calc(12*var(--u));border-radius:calc(4*var(--u))}
 .nes #dialog{background:#000;border:calc(4*var(--u)) solid #fcfcfc;box-shadow:none;border-radius:0}.nes #line{color:#fcfcfc}.nes #who{color:#f8b800}.nes #more{color:#fcfcfc}
 .nes #hint{background:#000;color:#fcfcfc;border-color:#fcfcfc}.nes #hint.top{top:calc(74*var(--u))}
