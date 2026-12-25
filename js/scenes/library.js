@@ -1,62 +1,50 @@
+/* The mini library at home: a cosy reading room, one door away from the living room. */
 G.scenes.library = {
-  music: 'home', pad: 2, aLabel: 'Pick up', dlgTop: true, LEN: 1260, BOX: 920, DOOR: 1130,
-  enter() {
-    Object.assign(this, { x: 110, dir: 1, moving: false, carry: false, cam: 0, step: 0, done: false });
-    this.bg = this.bg || G.paint(this.LEN, 540, c => this.paint(c));
-  },
-  paint(c) { // the mini library at home: a cozy reading room, one door away from the living room
-    const L = this.LEN, { p, limb } = Art;
-    c.fillStyle = '#f0d6a0'; c.fillRect(0, 0, L, 440); c.fillStyle = '#e8c98c'; for (let i = 0; i < L; i += 48) c.fillRect(i, 0, 24, 440);
-    c.fillStyle = '#fff6e2'; c.fillRect(0, 0, L, 20); c.fillRect(0, 404, L, 32); c.fillStyle = '#d9b98a'; c.fillRect(0, 20, L, 4); c.fillRect(0, 402, L, 3);
-    c.fillStyle = '#b5764a'; c.fillRect(0, 436, L, 104); c.strokeStyle = '#9a6038'; c.lineWidth = 2; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(0, 436 + k * 27); c.lineTo(L, 436 + k * 27); c.stroke(); for (let i = (k % 2) * 60; i < L; i += 130) { c.beginPath(); c.moveTo(i, 436 + k * 27); c.lineTo(i - 6, 463 + k * 27); c.stroke(); } }
-    const plant = (x, y, k = 1) => { for (const r of [-.9, -.45, 0, .45, .9]) { c.save(); c.translate(x, y - 16 * k); c.rotate(r); p(c, r ? '#3a9d5d' : '#4dbb74', c => c.ellipse(0, -17 * k, 6 * k, 18 * k, 0, 0, TAU), 2); c.restore(); } p(c, '#e8775f', c => { c.moveTo(x - 13 * k, y - 20 * k); c.lineTo(x + 13 * k, y - 20 * k); c.lineTo(x + 9 * k, y); c.lineTo(x - 9 * k, y); c.closePath(); }, 2.4); };
-    // two house-sized bookcases with family things on top
-    Art.bookshelf(c, 40, 184, 180, 250, 11, '#a8683c'); plant(78, 170); ['#3b8ede', '#f5b52e', '#e2503f'].forEach((k, i) => p(c, k, c => c.rect(122 + i * 3, 160 - i * 10, 54, 10), 2));
-    Art.bookshelf(c, 640, 184, 200, 250, 13, '#a8683c'); plant(806, 170, .9);
-    p(c, '#fff9ec', c => c.rect(664, 112, 50, 58), 4, '#8a5230'); c.save(); c.beginPath(); c.rect(667, 115, 44, 52); c.clip(); c.fillStyle = '#f5c6d6'; c.fillRect(660, 110, 60, 70); Art.dog(c, 684, 166, { s: .7 }); c.restore(); Art.babyRex(c, 754, 171, { t: .3 });
-    // hand-painted sign
-    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(478, 62); c.lineTo(530, 40); c.lineTo(582, 62); c.stroke(); p(c, '#7a3bb0', c => c.roundRect(436, 60, 188, 40, 9), 3); c.fillStyle = '#fff'; c.font = '25px Chewy, sans-serif'; c.textAlign = 'center'; c.fillText('Our Mini Library', 530, 88); Art.flower(c, 438, 62, .7); Art.flower(c, 622, 98, .7, .4);
-    // window with curtains and a cushioned seat
-    p(c, '#9fdcf0', c => c.rect(280, 130, 124, 180), 9, '#fff9ec'); c.fillStyle = '#7cc777'; c.beginPath(); c.moveTo(285, 306); c.quadraticCurveTo(342, 246, 399, 306); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(326, 182, 24, 8, 0, 0, TAU); c.ellipse(338, 174, 15, 10, 0, 0, TAU); c.fill(); p(c, null, c => { c.moveTo(342, 130); c.lineTo(342, 310); c.moveTo(280, 220); c.lineTo(404, 220); }, 5, '#fff9ec');
-    for (const [x, d] of [[264, 1], [420, -1]]) p(c, '#a457e0', c => { c.moveTo(x - 6 * d, 116); c.lineTo(x + 36 * d, 116); c.quadraticCurveTo(x + 24 * d, 210, x + 2 * d, 322); c.lineTo(x - 14 * d, 322); c.closePath(); }); limb(c, 244, 114, 440, 114, 5, '#8a5230');
-    p(c, '#fff6e2', c => c.rect(250, 372, 184, 64), 3); p(c, '#e8775f', c => c.roundRect(246, 352, 192, 24, 10), 3); p(c, '#ffd45c', c => c.roundRect(258, 322, 38, 34, 9), 2.6); p(c, '#7fc4bb', c => c.roundRect(390, 322, 38, 34, 9), 2.6); for (const x of [312, 372]) p(c, null, c => c.rect(x - 46, 386, 56, 38), 2, '#d9b98a');
-    // reading chair, lamp, side table
-    limb(c, 474, 436, 474, 232, 5, '#8a5230'); p(c, '#ffe9a0', c => { c.moveTo(446, 238); c.lineTo(457, 194); c.lineTo(491, 194); c.lineTo(502, 238); c.closePath(); }); c.fillStyle = 'rgba(255,238,160,.3)'; c.beginPath(); c.moveTo(446, 238); c.lineTo(502, 238); c.lineTo(570, 436); c.lineTo(390, 436); c.fill();
-    p(c, '#3f8f8a', c => c.roundRect(502, 322, 112, 116, 24), 3); p(c, '#7fc4bb', c => c.roundRect(516, 400, 84, 32, 10), 3); p(c, '#4ea59f', c => c.roundRect(490, 384, 30, 60, 13), 3); p(c, '#4ea59f', c => c.roundRect(596, 384, 30, 60, 13), 3); p(c, '#ffd45c', c => { c.moveTo(538, 398); c.lineTo(558, 390); c.lineTo(578, 398); c.lineTo(558, 404); c.closePath(); }, 2);
-    // picture-book ledge above the rug
-    for (const y of [214, 298]) p(c, '#a8683c', c => c.rect(872, y, 128, 9), 2.6); [['#e2503f', 880], ['#3b8ede', 921], ['#58b848', 962]].forEach(([k, x], i) => { p(c, k, c => c.rect(x, 168, 31, 46), 2.4); Art.flower(c, x + 15, 190, .6, i, '#ffffff'); }); [['#f5b52e', 880], ['#a457e0', 921], ['#e8775f', 962]].forEach(([k, x], i) => { p(c, k, c => c.rect(x, 252, 31, 46), 2.4); c.fillStyle = '#fff'; c.fillRect(x + 6, 260, 19, 4); c.fillRect(x + 6, 268, 13, 4); });
-    // round rug
-    c.fillStyle = '#b8415c'; c.beginPath(); c.ellipse(this.BOX, 492, 150, 28, 0, 0, TAU); c.fill(); c.strokeStyle = '#ffd45c'; c.lineWidth = 4; c.beginPath(); c.ellipse(this.BOX, 492, 133, 22, 0, 0, TAU); c.stroke();
-    // doorway: you can see the living room through it
-    const D = this.DOOR; p(c, '#8fc4bb', c => c.rect(D - 58, 176, 116, 262), 12, '#fff6e2'); c.fillStyle = '#9ccec5'; for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(D - 36 + i * 36, 206 + k * 50, 4, 0, TAU); c.fill(); } c.fillStyle = '#f7ead2'; c.fillRect(D - 52, 396, 104, 18); c.fillStyle = '#c98f5a'; c.fillRect(D - 52, 414, 104, 24); p(c, '#a34d5a', c => c.roundRect(D + 2, 340, 60, 78, 16), 3); c.fillStyle = '#e8c98c'; c.fillRect(D + 58, 330, 14, 72); p(c, null, c => c.rect(D - 58, 176, 116, 262), 12, '#fff6e2'); p(c, null, c => c.rect(D - 65, 169, 130, 270), 2.4);
-    c.fillStyle = 'rgba(255,238,170,.35)'; c.beginPath(); c.moveTo(D - 52, 438); c.lineTo(D + 52, 438); c.lineTo(D + 10, 540); c.lineTo(D - 150, 540); c.fill();
-  },
+  music: 'home', pad: 4, aLabel: 'Pick up', dlgTop: true, BOX: { x: 2.7, z: 1.4 }, DOOR: { x: 5.9, z: -2 }, LIM: [-6.4, 6.9, -2.1, 3.9],
+  enter() { this.me = Walk.make('mama', -5.6, 2, 1.3); this.box = true; this.done = false; this.cast = [this.me]; this.obs = [[-5.6, -3.3, 1.4], [-2.6, -3, 1.5], [.7, -2.4, 1.15], [3.4, -3.4, 1.3], [this.BOX.x, this.BOX.z, .8]]; },
   update(dt, inp) {
-    this.moving = !!inp.x; if (inp.x) { this.dir = inp.x; this.x = clamp(this.x + inp.x * 235 * dt, 40, 1160); }
-    this.cam = lerp(this.cam, clamp(this.x - G.W * .42, 0, this.LEN - G.W), 1 - Math.exp(-5 * dt));
-    if (inp.busy || this.done) return;
-    if (!this.carry) {
-      const near = Math.abs(this.x - this.BOX) < 70;
-      G.hint(near ? G.key('to pick up the box') : this.x < 200 ? (G.touch ? 'Hold ▶ to walk' : 'Hold → to walk') : '');
-      if (near && inp.a) {
-        Sound.fx('pick'); G.say([['mama', 'Look what was hiding in our mini library! A whole box of Magic Tree House books!'], ['mama', 'And the dinosaur one is right on top. I know exactly who needs this.']], () => { this.carry = true; Sound.fx('pick'); });
-      }
-    } else {
-      G.hint(this.x < 1070 ? 'Bring the box to the other room →' : '');
-      if (this.x > 1120) { this.done = true; G.go('home'); }
-    }
+    const me = this.me; Walk.me(me, dt, this.done ? {} : inp, this.LIM, this.box ? this.obs : this.obs.slice(0, 4)); if (inp.busy || this.done) return;
+    if (this.box) {
+      const near = Walk.near(me, this.BOX, 1.6); G.hint(near ? G.key('to pick up the box') : me.x < -4.4 ? (G.touch ? 'Hold ▶ to walk' : 'Hold → to walk') : '');
+      if (near && inp.a) { Walk.look(me, this.BOX); Sound.fx('pick'); G.say([['mama', 'Look what was hiding in our mini library! A whole box of Magic Tree House books!'], ['mama', 'And the dinosaur one is right on top. I know exactly who needs this.']], () => { this.box = false; me.load = 'box'; Sound.fx('pick'); }); }
+    } else { G.hint('Bring the box through the door to the other room'); if (Walk.near(me, this.DOOR, 1.05)) { this.done = true; G.go('home'); } }
   },
-  draw(c) {
-    const t = G.time; c.save(); c.translate(-this.cam, 0); this.bg.draw(c, 0, 0);
-    // sunbeams and dust
-    for (const x of [278]) { c.fillStyle = 'rgba(255,245,200,.17)'; c.beginPath(); c.moveTo(x + 10, 120); c.lineTo(x + 125, 120); c.lineTo(x + 40, 540); c.lineTo(x - 150, 540); c.fill(); c.fillStyle = 'rgba(255,255,230,.7)'; for (let i = 0; i < 12; i++) { const k = (t * .04 + i * .083) % 1; c.beginPath(); c.arc(x + 60 - k * 120 + Math.sin(i * 7 + t) * 40, 140 + k * 340, 1.5, 0, TAU); c.fill(); } }
-    if (!this.carry) {
-      c.save(); c.translate(this.BOX, 470); for (let i = 0; i < 10; i++) { c.rotate(TAU / 10 + t * .02); c.fillStyle = `rgba(255,226,110,${.16 + .08 * Math.sin(t * 3 + i)})`; c.beginPath(); c.moveTo(0, 0); c.lineTo(-18, -120); c.lineTo(18, -120); c.fill(); } c.restore();
-      Art.shadow(c, this.BOX, 490, 44); Art.bookBox(c, this.BOX, 490, 1.15);
-      const b = Math.sin(t * 4) * 5; Art.p(c, '#ffd45c', c => { c.moveTo(this.BOX - 12, 396 + b); c.lineTo(this.BOX + 12, 396 + b); c.lineTo(this.BOX, 414 + b); c.closePath(); });
-    }
-    if (this.carry) { const b = Math.sin(t * 5) * 7; Art.p(c, '#ffd45c', c => { c.moveTo(this.DOOR - 14 + b, 270); c.lineTo(this.DOOR + 12 + b, 286); c.lineTo(this.DOOR - 14 + b, 302); c.closePath(); }); }
-    Art.person(c, this.x, 496, 'mama', { dir: this.dir, moving: this.moving, t, s: 1.35, happy: this.carry, carry: this.carry ? c => Art.bookBox(c, 24, -30, .8) : null });
-    c.restore();
-  }
+  pixel(g, W, H, t) {
+    Room.cam = 0; const P = Pix, R = (...a) => P.R(g, ...a), B = (...a) => P.B(g, ...a), X = x => Room.X(x, W), m = W / 2;
+    for (let x = m % 16 - 16; x < W; x += 16) { R('#f0d6a0', x, 0, 8, 50); R('#e4c48c', x + 8, 0, 8, 50); } R('#fff6e2', 0, 43, W, 7); R('#c8a878', 0, 48, W, 2); R('#302838', 0, 50, W, 1);
+    for (let y = 51; y < H; y += 10) { R(y % 20 < 10 ? '#8c4e32' : '#82462c', 0, y, W, 10); R('#5e301e', 0, y + 9, W, 1); for (let x = (y % 20 < 10 ? 20 : 50); x < W; x += 60) R('#5e301e', x, y, 1, 9); }
+    P.shelf(g, X(-5.6) - 25, 12, 50, 52, 11); ['#4888d8', '#e8b038', '#d84848'].forEach((k, i) => B(k, X(-5.6) - 14 + i, 8 - i * 3, 22, 5)); B('#e8775f', X(-5.6) + 13, 4, 9, 8); for (const [a, b] of [[-4, -4], [0, -7], [4, -4], [0, -3]]) R('#389850', X(-5.6) + 16 + a, 4 + b, 4, 6);
+    const w = X(-2.6); B('#fff9ec', w - 20, 14, 40, 30); Yard.pixels(R, w - 17, 17, 34, 24, 300); for (const x of [w - 27, w + 18]) { B('#a457e0', x, 12, 9, 34); R('#7038a8', x + 4, 14, 2, 30); } B('#fff6e2', w - 28, 48, 56, 16); B('#e8775f', w - 29, 44, 58, 8); B('#ffd45c', w - 24, 37, 11, 10); B('#5fa8a0', w + 12, 37, 11, 10);
+    const s = X(.95); B('#7038a8', s - 52, 1, 104, 14); P.text(g, 'MINI LIBRARY', s - 47, 4, '#ffffff', null); P.bloom(g, s - 52, 3, 1); P.bloom(g, s + 51, 13, 1);
+    const c = X(.9);
+    // writing desk: lamp, books and globe on top, drawers either side, and the big brown chair pulled up to it
+    R('#302838', c - 26, 36, 2, 8); B('#389860', c - 31, 31, 13, 6); R('#f8e8a0', c - 29, 37, 9, 1); R('#302838', c - 28, 43, 7, 2); B('#d84848', c + 5, 41, 9, 3); B('#4888d8', c + 6, 38, 8, 4); B('#4890d0', c + 14, 32, 9, 9); R('#70b058', c + 16, 34, 3, 3); R('#70b058', c + 19, 37, 2, 2); R('#302838', c + 17, 41, 3, 3); for (const q of [c - 32, c + 8]) { B('#8a5430', q, 50, 14, 20); for (const y of [53, 59, 65]) { R('#6a3c20', q + 2, y, 10, 4); R('#f0c050', q + 6, y + 1, 2, 1); } } R('#4a2a18', c - 18, 51, 26, 15); B('#a86838', c - 34, 44, 58, 7);
+    const h = c - 5; R('#302838', h - 1, 70, 3, 6); R('#302838', h - 9, 75, 19, 2); for (const q of [-10, -1, 8]) R('#302838', h + q, 76, 3, 3); B('#5a3018', h - 15, 53, 5, 14); B('#5a3018', h + 11, 53, 5, 14); B('#6e3e20', h - 12, 62, 25, 9); R('#302838', h - 9, 31, 19, 1); B('#7e4a28', h - 11, 32, 23, 33); for (const [a, b] of [[-5, 40], [5, 40], [0, 46], [-5, 52], [5, 52]]) R('#4e2a14', h + a, b, 1, 2);
+    P.shelf(g, X(3.4) - 20, 18, 40, 46, 13);
+    const d = X(5.9);
+    // an open door: the living room beyond, its floor running back to the wall, a doorsill, and the door itself swung open on the right
+    B('#fff6e2', d - 16, 9, 33, 42); R('#302838', d - 13, 12, 27, 39); R('#605850', d - 12, 13, 25, 25); R('#686058', d - 7, 17, 2, 1); R('#f0e0c0', d - 12, 36, 25, 3); R('#302838', d - 12, 39, 25, 1); for (const [y, h, k] of [[40, 2, '#7a4228'], [42, 3, '#82462c'], [45, 5, '#8c4e32']]) { R(k, d - 12, y, 25, h); R('#5e301e', d - 12, y + h - 1, 25, 1); } R('#5e301e', d - 5, 40, 1, 2); R('#5e301e', d + 6, 42, 1, 2); R('#5e301e', d - 2, 45, 1, 4); R('#f8f0e0', d, 13, 11, 22); Yard.pixels(R, d + 1, 14, 9, 20, 620);
+    R('#302838', d - 8, 26, 1, 15); R('#302838', d - 10, 41, 5, 1); R('#302838', d - 11, 19, 7, 8); R('#f8e088', d - 10, 20, 5, 6); R('#fff4b8', d - 10, 20, 5, 1); // lamp
+    R('#302838', d - 1, 27, 12, 16); R('#33333e', d, 28, 10, 9); R('#4a4a58', d, 28, 10, 1); R('#302838', d - 3, 33, 4, 11); R('#302838', d + 9, 33, 4, 11); R('#3c3c48', d - 2, 34, 2, 9); R('#3c3c48', d + 10, 34, 2, 9); R('#4a4a58', d + 1, 36, 8, 3); R('#26262e', d + 1, 39, 8, 4); // the black armchair
+    R('#302838', d - 14, 50, 29, 4); R('#8a5430', d - 13, 51, 27, 2); R('#b07848', d - 13, 51, 27, 1); // doorsill
+    for (let i = 0; i < 9; i++) { const t0 = 11 - (i >> 1), b0 = 53 + (i >> 1); R('#302838', d + 17 + i, t0, 1, b0 - t0); if (i < 8) R(i === 7 ? '#c8b898' : '#fff6e2', d + 17 + i, t0 + 1, 1, b0 - t0 - 2); } for (const [y, h] of [[17, 13], [34, 14]]) { R('#d8c8a8', d + 19, y, 4, h); R('#f0e4c8', d + 20, y + 1, 3, h - 1); } R('#302838', d + 22, 31, 2, 3); R('#f0c050', d + 22, 31, 1, 2);
+    if (!this.box) P.marker(g, d, 60, t);
+    const b = this.BOX; for (let i = 0; i < 5; i++) { const q = 78 - i * 6; R(['#903048', '#b8415c', '#f8d850', '#b8415c', '#c85070'][i], X(b.x) - q / 2, 96 + i * 3, q, 40 - i * 6); }
+    const list = [...this.cast]; if (this.box) list.push({ x: b.x, z: b.z, draw: (g, x, y) => { P.shine(g, x, y - 8, t, 18); P.load(g, { load: 'box' }, Math.round(x), Math.round(y - 7), t); P.marker(g, x, y - 30, t); } }); P.cast(g, list, a => X(a.x), a => Room.Y(a.z), t);
+  },
+  build() {
+    const k = new Kit(), r = seeded(7); k.light(true, { sun: '#ffdcae' }); k.s.background = new THREE.Color('#2a2030'); k.floor(18, 11, 1);
+    const paper = k.tex('stripes', 256, 256, c => { for (let i = 0; i < 4; i++) { c.fillStyle = '#ecd2a0'; c.fillRect(i * 64, 0, 32, 256); c.fillStyle = '#dfbf86'; c.fillRect(i * 64 + 32, 0, 32, 256); c.fillStyle = 'rgba(160,110,60,.35)'; c.fillRect(i * 64 + 31, 0, 2, 256); } Real.speckle(c, 256, 256, 1500, r, ['#d8b880', '#f4dfb4'], 1.5); }, 6, 1); k.add(new THREE.PlaneGeometry(18, 6.4), k.m('#ffffff', { map: paper, rough: .95 }), 0, 3.2, -4); k.box(18, .34, .1, '#fbf4e4', 0, .17, -3.95); k.box(18, .2, .16, '#fbf4e4', 0, 6.3, -3.95);
+    k.sides(paper); k.shelf(2.6, 3.4, -5.6, -3.65, 11); ['#33658a', '#d39b3a', '#b7403a'].forEach((q, i) => k.box(.8, .12, .5, k.m(q, { rough: .6 }), -5.9 + i * .04, 3.57 + i * .12, -3.6, 0, i * .12)); const pot = (x, y, z) => { k.cyl(.16, .12, .26, k.m('#c8674a', { rough: .9 }), x, y + .13, z); for (let i = 0; i < 9; i++) { const a = i * 2.4, o = k.ball(.2, k.m(i % 2 ? '#3f8a4c' : '#5aa85c', { rough: .7 }), x + Math.cos(a) * .15, y + .42 + (i % 3) * .07, z + Math.sin(a) * .13, .3, 1, .12); o.rotation.set(Math.sin(a) * .7, a, Math.cos(a) * .7); } }; pot(-4.75, 3.5, -3.6);
+    k.shelf(2.3, 3, 3.4, -3.65, 13); pot(4.2, 3.1, -3.6); const b2 = k.book(.42); b2.position.set(2.95, 3.4, -3.6); b2.rotation.x = -.12; k.s.add(b2);
+    // window seat
+    k.windowWall(-2.6, 3.2, -4, '#8f55c4'); k.box(3.3, .55, 1, '#fbf4e4', -2.6, .28, -3.4); k.soft(3.4, .24, 1.1, .1, k.m('#d8735a', { rough: 1 }), -2.6, .67, -3.4); k.soft(.6, .6, .22, .1, k.m('#e8bf56', { rough: 1 }), -3.8, 1.05, -3.6, -.25, .25); k.soft(.6, .6, .22, .1, k.m('#5fa8a0', { rough: 1 }), -1.4, 1.05, -3.6, -.25, -.25);
+    k.desk(.68, -3.4, 2.9); k.deskChair(.7, -2.2, 2.45); k.sign('Our Mini Library', 3.6, .7, '#6f3aa6', .9, 4.9, -3.85, 130);
+    // the doorway, with evening light from the living room
+    const hall = k.tex('hall', 256, 512, c => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#5f5853'); g.addColorStop(1, '#7d736b'); c.fillStyle = g; c.fillRect(0, 0, 256, 512); c.fillStyle = '#f4e8d0'; c.fillRect(0, 380, 256, 26); c.fillStyle = '#6a3a24'; c.fillRect(0, 406, 256, 106); c.fillStyle = '#faf5ea'; c.fillRect(158, 60, 98, 290); c.save(); c.beginPath(); c.rect(168, 70, 88, 270); c.clip(); c.translate(150, 70); Yard.paint(c, 330, 270, 21); c.restore(); c.fillStyle = '#24242b'; c.beginPath(); c.roundRect(140, 270, 150, 160, 40); c.fill(); c.fillStyle = '#ffe9b0'; c.beginPath(); c.moveTo(60, 170); c.lineTo(110, 170); c.lineTo(126, 230); c.lineTo(44, 230); c.fill(); c.fillStyle = '#6b4a30'; c.fillRect(82, 230, 6, 180); }); k.add(new THREE.PlaneGeometry(1.7, 3.3), k.m('#ffffff', { map: hall, glow: 1 }), 5.9, 1.65, -3.88); for (const [w, h, x, y] of [[.24, 3.5, -.96, 1.75], [.24, 3.5, .96, 1.75], [2.3, .26, 0, 3.45]]) k.box(w, h, .26, '#fbf4e4', 5.9 + x, y, -3.88); const dl = new THREE.PointLight('#ffd9a0', 14, 7, 1.8); dl.position.set(5.9, 1.8, -3); k.s.add(dl);
+    const B = this.BOX, rug = k.tex('rug2', 512, 512, c => { c.fillStyle = '#9c3850'; c.fillRect(0, 0, 512, 512); for (const [q, col, w] of [[236, '#e8bf56', 16], [190, '#c4607a', 26], [120, '#e8bf56', 8]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(256, 256, q, 0, TAU); c.stroke(); } Real.speckle(c, 512, 512, 26000, r, ['#7a2a40', '#c87088', '#f4d98a'], 2.4); }); k.cyl(1.9, 1.9, .05, k.m('#ffffff', { map: rug, rough: 1 }), B.x, .03, B.z, 0, 0, 0, undefined, 48).scale.set(1.2, 1, .8); k.box3 = k.bookBox(1.05); k.box3.position.set(B.x, .05, B.z); k.s.add(k.box3); k.shine = Real.glow('#ffd97a', 3.4, .5); k.shine.position.set(B.x, .7, B.z); k.s.add(k.shine);
+    this.cast.forEach(a => k.actor(a)); return k;
+  },
+  real(k, dt) { Room.view(k, this.me.x); k.box3.visible = k.shine.visible = this.box; k.shine.material.opacity = .4 + Math.sin(G.time * 3) * .15; k.sync(G.time, dt); k.aim(dt); },
+  over(c) { this.box ? bounceArrow(c, this.BOX.x, 1.5, this.BOX.z, G.time) : bounceArrow(c, 5.9, 3.2, -3.4, G.time); }
 };

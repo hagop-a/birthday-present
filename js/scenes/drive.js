@@ -1,0 +1,55 @@
+/* The Wendy's and Tim Hortons drive-through (one shared building): 4 for 4s, Frostys, and a bag of poster supplies. */
+G.scenes.drive = {
+  music: 'drive', pad: 2, noA: true, dlgTop: true, STOPS: [1775, 2580],
+  enter() { Object.assign(this, { x: 1420, v: 0, stop: 0, leaving: false, eat: 0 }); G.parts = G.parts || new Set(STICKERS); G.frostys = {}; },
+  // where the van is on the set: the order board is 17 steps before the window
+  at() { return (this.x - 2580) / 47.35 - 2.7; },
+  update(dt, inp) {
+    const next = this.STOPS[this.stop], want = this.leaving ? 330 : inp.x > 0 ? 330 : 0; this.v = lerp(this.v, want, 1 - Math.exp(-4 * dt)); if (next && this.x > next - 130) this.v = Math.min(this.v, Math.max(30, (next - this.x) * 2.6)); if (inp.busy && !this.leaving) this.v = 0;
+    this.x += this.v * dt; 
+    if (next && this.x >= next) { this.x = next; this.v = 0; this.stop++; G.hint(''); this['stop' + this.stop](); return; }
+    if (!inp.busy) G.hint(this.x < 1560 ? (G.touch ? 'Hold ▶ to drive' : 'Hold → to drive') : this.stop === 2 ? 'Home we go! →' : '', 'top');
+    if (this.x > 3060 && !this.leaving) { this.leaving = true; G.go('decorate', { text: 'Back home, the kitchen table turned into an art studio.', hold: 2 }); }
+  },
+  stop1() { G.say([['worker', 'Welcome to Wendy’s and Tim Hortons! What can I get for you?'], ['mama', 'What do you guys want?'], ['hagop', 'Can we get the 4 for 4?'], ['mardig', 'Me too! 4 for 4!'], ['christopher', '4 for 4s for EVERYBODY!'], ['mama', 'Okay, three 4 for 4s, please. One second...']], () => this.askFrosty(0)); },
+  askFrosty(i) {
+    const who = ['mardig', 'hagop', 'christopher'][i]; if (!who) return G.ask('hagop', 'Can we get Timbits too? They’re in the SAME building!', ['Of course we can', 'You won’t finish your fries!'], k => G.say(k ? [['christopher', 'She’s right. She’s always right.'], ['mama', 'Three Frostys and a coffee for the driver, please.'], ['worker', 'You got it! Drive up to the window.']] : [['mama', 'And a box of Timbits. And a coffee for the driver, please.'], ['worker', 'You got it! Drive up to the window.']]));
+    G.ask('mama', `${FAMILY.looks[who].name}, do you want a Frosty in your 4 for 4?`, ['Yes! Chocolate!', 'Yes! Vanilla!'], k => { G.frostys[who] = k ? 'v' : 'c'; Sound.fx('flower', i * 2); G.say([[who, ['Thank you, Mama!', 'With fries to dip in it!', 'Best. Day. Ever.'][i]]], () => this.askFrosty(i + 1)); });
+  },
+  stop2() {
+    G.say([['worker', 'Three 4 for 4s, with Frostys!'], ['hagop', 'Mama, can we ask for extra straws? For my poster?'], ['mama', 'He’s making a dinosaur poster for school. Do you have anything we could use?'],
+      ['worker', 'For a book report? Take it all! Straws, cups, wrappers, tray liners...'], ['worker', 'And a pterodactyl from the kids’ meal.'], ['hagop', 'THIS IS THE BEST DRIVE-THROUGH IN THE WORLD!']], () => { this.eat = 1; Sound.fx('win'); });
+  },
+  pixel(g, W, H, t) {
+    const P = Pix, R = (...a) => P.R(g, ...a), B = (...a) => P.B(g, ...a), vx = this.at() * 11.5, cam = Math.round(this.cx = vx + 24), X = x => Math.round(W / 2 + x - cam), s = this.stop;
+    // evening sky, rooftops, road
+    [['#6858a8', 0], ['#9068a8', 14], ['#d07898', 26], ['#f09080', 37], ['#f8b878', 47]].forEach(([c, y]) => R(c, 0, y, W, 60)); for (let i = -1; i < W / 34 + 2; i++) { const x = i * 34 - (cam * .4 % 34 + 34) % 34, q = Math.floor((x + cam * .4) / 34 + .5), h = 16 + (Math.abs(q * 47) % 13); R('#705890', x, 72 - h, 28, h); for (let k = 0; k < 7; k++) R('#705890', x + k * 2, 71 - h - k, 28 - k * 4, 1); R('#f8e088', x + 7 + (Math.abs(q) % 3) * 5, 78 - h, 4, 5); }
+    g.save(); g.beginPath(); g.rect(0, 68, W, 26); g.clip(); P.grass(g, 0, 68, W, 26); g.restore(); R('#b8b0a8', 0, 86, W, 8); R('#d8d0c8', 0, 86, W, 1); R('#686878', 0, 94, W, H - 94); const d = ((cam % 24) + 24) % 24; for (let x = -d; x < W; x += 24) R('#f8d850', x, 128, 12, 2); for (let x = -((cam % 60 + 60) % 60); x < W; x += 60) R('#7c7c8c', x + 14, 104 + (x & 7), 3, 1);
+    for (const x of [-345, -318, -285, -262, -132, -112, 112, 138, 178, 205, 240]) P.tree(g, X(x), 84); 
+    // order board, scribbled all over
+    const mb = X(-189) - 32; B('#383848', mb, 34, 64, 46); for (const x of [8, 52]) R('#302838', mb + x, 80, 4, 8); R('#c8202e', mb + 2, 36, 30, 6); R('#7a4a2c', mb + 32, 36, 30, 6); const r = seeded(5); for (let k = 0; k < 3; k++) for (let i = 0; i < 9; i++) { R(i % 4 ? '#e0e0f0' : '#f8d850', mb + 5 + k * 20 + (r() * 2 | 0), 45 + i * 4, 6 + (r() * 6 | 0), 1); R(i % 4 ? '#e0e0f0' : '#f8d850', mb + 7 + k * 20, 46 + i * 4, 3 + (r() * 4 | 0), 1); R('#88e0a0', mb + 19 + k * 20, 45 + i * 4, 2, 1); } B('#dfe5ec', mb - 15, 64, 10, 14); R('#585868', mb - 12, 67, 4, 1); R('#585868', mb - 12, 70, 4, 1); R('#888898', mb - 11, 78, 2, 10);
+    // one building, two restaurants
+    const bx = X(-88); for (const [x, wall, roof, name] of [[bx, '#b87850', '#805030', 'TIM HORTONS'], [bx + 88, '#f0e8d0', '#d03848', 'WENDY’S']]) { const tim = name[0] === 'T'; B(roof, x - 3, 8, 94, 30); for (let i = 0; i < 3; i++) R(shade(roof, -.18), x, 14 + i * 7, 88, 1); B(wall, x, 36, 88, 52); if (tim) for (let y = 40; y < 86; y += 5) { R('#985c38', x + 1, y, 86, 1); for (let q = (y % 2) * 5; q < 84; q += 10) R('#985c38', x + 2 + q, y, 1, 5); } const w = name.length * 7 + 8; B('#d03848', x + 44 - w / 2, 18, w, 15); P.text(g, name, x + 48 - w / 2, 22, '#ffffff', null, 7); for (const q of tim ? [8, 34] : [42, 66]) { B('#f8f0e0', x + q, 48, 18, 20); R('#f8e088', x + q + 2, 50, 14, 16); R('#fff', x + q + 3, 51, 3, 4); } }
+    const wx = bx + 88; B('#f8f8f8', wx - 17, 44, 36, 32); R('#f8e088', wx - 15, 46, 32, 28); g.save(); g.beginPath(); g.rect(wx - 15, 40, 32, 32); g.clip(); P.person(g, 'worker', wx + 1, 77, { up: s === 2 && !this.eat && Math.sin(t * 7) > -.3, noShadow: 1 }); g.restore(); B('#a0a8b8', wx - 20, 72, 42, 6); if (s === 2 && !this.eat) { B('#f8f0e0', wx - 15, 62, 9, 11); R('#d03848', wx - 14, 65, 7, 3); for (const [q, k] of [[8, '#a8755a'], [15, '#fff2d2']]) { R('#302838', wx + q - 1, 63, 7, 10); R(k, wx + q, 62, 5, 4); R('#ffd45c', wx + q, 66, 5, 6); } }
+    P.van(g, X(vx), 118 + (this.v > 20 && Math.sin(t * 22) > 0 ? 1 : 0)); if (this.eat) for (const [a, w] of [[-24, 'mardig'], [-15, 'hagop'], [0, 'christopher']]) { const x = X(vx) + a; R('#302838', x, 89, 5, 7); R(G.frostys[w] === 'v' ? '#fff2d2' : '#a8755a', x + 1, 88, 3, 3); R('#ffd45c', x + 1, 91, 3, 4); }
+  },
+
+  build() {
+    const k = new Kit(), r = seeded(3), s = k.s, L = FAMILY.looks; k.light(false, { reach: 20 });
+    k.add(new THREE.PlaneGeometry(260, 200), k.m('#ffffff', { map: k.lawn(), rough: 1 }), 0, -.02, -40, -Math.PI / 2); k.add(new THREE.PlaneGeometry(130, 12), k.m('#ffffff', { map: k.asphalt(16, 2), rough: .85 }), 0, .01, 5, -Math.PI / 2); k.box(130, .2, .3, '#c9c3b8', 0, .1, -1); for (let i = -17; i < 18; i++) k.add(new THREE.PlaneGeometry(1.8, .14), '#f2c94c', i * 3.6, .025, 5.9, -Math.PI / 2);
+    const b = G.scenes.dodge.building(); b.children.pop(); b.position.set(0, 0, -6.4); s.add(b);
+    // pick-up window: worker, counter, food
+    k.box(3, 2.7, .5, k.m('#f7f4ec', { rough: .6 }), 0, 2.45, -1.45); k.box(2.5, 2.1, .1, k.m('#ffdc9a', { glow: 1 }), 0, 2.55, -1.18); k.worker = Walk.make('worker', 0, -.95, 0, { y: 1, big: 1.05 }); k.actor(k.worker); k.box(3, 1.55, .85, k.m('#f7f4ec', { rough: .6 }), 0, .78, -.85); k.soft(3.3, .14, 1.15, .05, k.m('#aab2be', { metal: .8, rough: .3 }), 0, 1.62, -.75);
+    k.food = new THREE.Group(); k.soft(.5, .62, .32, .03, k.m('#fffaf0', { rough: .9 }), -.95, 2, -.5, 0, 0, 0, k.food); k.box(.51, .16, .33, '#d0202c', -.95, 2, -.5, 0, 0, 0, k.food); for (const [x, v] of [[.75, 0], [1.1, 1]]) { const f = k.frosty(v); f.position.set(x, 1.69, -.45); k.food.add(f); } s.add(k.food);
+    // the order board
+    const mt = Real.tex(1024, 800, (c, w, h) => { c.fillStyle = '#26232f'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8202e'; c.fillRect(0, 0, w / 2, 76); c.fillStyle = '#7a4a2c'; c.fillRect(w / 2, 0, w / 2, 76); const q = seeded(12), sq = (x, y, l, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i <= l; i += 8) { if (i && q() < .13) c.moveTo(x + i, y); else c.lineTo(x + i, y + (q() - .5) * 13); } c.stroke(); }; sq(80, 40, 350, '#fff', 9); sq(590, 40, 350, '#fff', 9); for (let i = 0; i < 4; i++) for (let j = 0; j < 23; j++) { const y = 108 + j * 30; sq(30 + i * 250, y, j % 6 ? 90 + q() * 60 : 130, j % 6 ? '#ece7f5' : '#ffd45c', j % 6 ? 4 : 8); if (j % 6) sq(204 + i * 250, y, 26, '#9be8a8', 4); } }); k.box(4.8, 3.8, .3, '#33303c', -16.4, 2.9, -1.6); k.box(4.5, 3.5, .05, k.m('#ffffff', { map: mt, glow: 1 }), -16.4, 2.9, -1.42); for (const x of [-1.6, 1.6]) k.cyl(.09, .09, 1.2, '#33303c', -16.4 + x, .5, -1.6); k.soft(.55, .8, .3, .06, k.m('#c9ced6', { metal: .5, rough: .4 }), -19.6, 1.6, -1.5); k.cyl(.06, .06, 1.3, '#6b7078', -19.6, .65, -1.5); for (let i = 0; i < 4; i++) k.box(.34, .04, .04, '#3a3d44', -19.6, 1.45 + i * .1, -1.34);
+    const v = k.van = Real.minivan(); v.userData.riders.forEach((old, i) => { const p = k.person(['mama', 'christopher', 'mardig', 'hagop'][i], i > 1 ? FAMILY.soccerColor : null); p.position.copy(old.position); p.rotation.copy(old.rotation); p.scale.copy(old.scale); for (const q of ['legL', 'legR', 'armL', 'armR']) p[q].rotation.copy(old[q].rotation); old.parent.add(p); old.visible = false; v.userData.riders[i] = p; }); v.position.set(this.at(), 0, 1.7); v.rotation.y = -Math.PI / 2; v.scale.setScalar(1.22); s.add(v);
+    const T = []; for (let i = 0; i < 24; i++) T.push([-52 + i * 4.6 + r() * 2, 0, -15 - r() * 6, 1.2 + r() * .5]); for (const x of [-33, -27.5, -23, -14.6, 15.5, 20, 26, 31]) T.push([x, 0, -4 - r(), .95 + r() * .15]); k.forest(T);
+    for (const x of [-25, -12.6, 14, 24]) { k.cyl(.07, .1, 5.8, '#4a4f58', x, 2.9, -1.7); k.box(1.2, .07, .07, '#4a4f58', x + .5, 5.75, -1.7); k.box(.6, .1, .24, k.m('#fff0c4', { glow: 1 }), x + 1.05, 5.68, -1.7); const q = Real.glow('#ffdf9a', 2.6, .5); q.position.set(x + 1.05, 5.6, -1.6); s.add(q); } k.fov = 46; return k;
+  },
+  real(k, dt) {
+    const t = G.time, x = this.at(), v = k.van, order = this.stop === 1 && x < -15; v.position.x = x; v.position.y = Math.sin(t * 17) * .008 * Math.min(1, this.v / 80); v.userData.wheels.forEach(w => { w.rotation.x = -x / .44; }); v.userData.tail.emissiveIntensity = this.v < 40 ? 2.6 : .8; v.userData.riders.forEach((p, i) => { p.head.rotation.set(0, (i % 2 ? -.75 : -.35) + Math.sin(t * .8 + i) * .4, Math.sin(t * 1.7 + i) * .06); });
+    if (this.eat && !k.ate) { k.ate = 1; ['christopher', 'mardig', 'hagop'].forEach((w, i) => { const f = k.frosty(G.frostys[w] === 'v', .9); f.position.set(.12, .75, .4); v.userData.riders[i + 1].body.add(f); }); } k.food.visible = this.stop === 2 && !this.eat; k.worker.pose = this.stop === 2 ? 'wave' : null;
+    k.cam = [x + (order ? 1.6 : 2.4), order ? 3.6 : 4.2, order ? 11.6 : 13.4]; k.look = [x + (order ? 1.6 : 2.2), order ? 2.3 : 2.8, -1.6]; k.ease = 4; k.sync(t, dt); k.aim(dt, .6);
+  }
+};

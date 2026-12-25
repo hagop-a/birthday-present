@@ -25,7 +25,7 @@ window.World3D = {
     const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return o;
   },
   // free GPU memory when a chapter ends
-  dispose(scene) { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }
+  dispose(scene) { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh || o.isLight) o.dispose(); }); }
 };
 
 /* A little person about 1.7 units tall, facing +z. Animate with poseWalk / posePump. */
@@ -38,8 +38,14 @@ function person3D(L) {
   W.mesh(new THREE.SphereGeometry(1, 20, 14, 0, TAU, 0, Math.PI * .5), hair, 0, .05, -.02, head, .4, .38, .39).rotation.x = -.22;
   W.mesh(S, hair, 0, .02, -.12, head, .37, .33, .29);
   if (L.hairStyle === 'long') { W.mesh(S, hair, 0, -.2, -.17, head, .37, .44, .23); for (const k of [-1, 1]) W.mesh(S, hair, k * .31, -.12, .02, head, .11, .32, .17); W.mesh(S, hair, .12, .24, .24, head, .25, .1, .13).rotation.z = -.35; }
+  else if (L.hairStyle === 'curly') { // a mop of round curls, clear of the face
+    const r = seeded(11), C = new THREE.IcosahedronGeometry(1, 2), P = []; for (let i = 0; i < 150; i++) { const h = 1 - 2 * (i + .5) / 150, a = i * 2.39996, q = Math.sqrt(1 - h * h), x = Math.cos(a) * q, z = Math.sin(a) * q; if (h < -.42 || z > .1 && h < .42 - Math.abs(x) * .3 || h < -.05 && z > -.1) continue; P.push([C, '#ffffff', x * .405, .05 + h * .385 + (r() - .5) * .03, -.02 + z * .4, .078 + r() * .03]); } for (let i = -3; i <= 3; i++) P.push([C, '#ffffff', i * .085, .215 - Math.abs(i) * .012 + (i % 2) * .03, .335 - Math.abs(i) * .022, .07]); W.mesh(W.merge(P), hair, 0, 0, 0, head); for (const k of [-1, 1]) W.mesh(S, skin, k * .37, -.03, 0, head, .06, .08, .05);
+  }
   else { for (let i = -2; i <= 2; i++) W.mesh(new THREE.ConeGeometry(.1, .24, 6), hair, i * .11, .25 - Math.abs(i) * .02, .27, head).rotation.set(2.2, 0, -i * .15); for (const k of [-1, 1]) W.mesh(S, skin, k * .37, -.03, 0, head, .06, .08, .05); }
-  for (const k of [-1, 1]) { W.mesh(S, ink, k * .13, -.02, .355, head, .042, .062, .03); W.mesh(S, W.mat('#ffffff'), k * .13 + .012, .01, .384, head, .014); W.mesh(S, W.mat('#f0968a'), k * .21, -.11, .3, head, .055, .035, .03); }
+  for (const k of [-1, 1]) { W.mesh(S, ink, k * .13, -.02, .355, head, .042, .062, .03); W.mesh(S, W.mat('#ffffff'), k * .13 + .012, .01, .384, head, .014); }
+  if (L.glasses) { // two round-cornered frames, a bridge over the nose and arms back to the ears
+    for (const k of [-1, 1]) { const f = W.mesh(new THREE.TorusGeometry(.105, .014, 8, 28), ink, k * .135, -.01, .392, head, 1.04, .9, 1); f.rotation.y = k * .2; const a = W.mesh(new THREE.BoxGeometry(.018, .022, .36), ink, k * .312, .02, .2, head); a.rotation.y = -k * .37; } W.mesh(new THREE.TorusGeometry(.034, .012, 6, 10, Math.PI), ink, 0, .005, .415, head);
+  }
   const smile = W.mesh(new THREE.TorusGeometry(.065, .014, 6, 12, Math.PI), ink, 0, -.1, .365, head); smile.rotation.z = Math.PI;
   const limb = (x, y, m, tip, len, r) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); W.mesh(cap(r, len), m, 0, -len / 2, 0, p); tip(p); return p; };
   g.armL = limb(-.25, .92, shirt, p => W.mesh(S, skin, 0, -.38, 0, p, .085), .26, .075); g.armR = limb(.25, .92, shirt, p => W.mesh(S, skin, 0, -.38, 0, p, .085), .26, .075);

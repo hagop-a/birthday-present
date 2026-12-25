@@ -1,19 +1,28 @@
-/* Scene manager, input, dialogue, fades. Scenes are { enter, update(dt, input), draw(c), leave }. */
+/* Scene manager, input, dialogue, fades.
+   A scene is { enter(data), update(dt, input), leave } plus two ways to draw it:
+     pixel(g, W, H, t, dt)      the Pokémon look, on a tiny canvas (scene.low = its height, usually 180)
+     build() + real(view, dt)   the realistic look: build returns a Kit (js/kit.js), real moves things each frame
+     over(c, dt)                optional 2D drawing on top of the realistic look
+   nes: true means the scene is always pixels, whatever style was chosen (the dinosaur level). */
 const $ = id => document.getElementById(id);
 const G = {
-  W: 960, H: 540, scenes: {}, scene: null, name: '', flowers: 0, hasHead: false, time: 0,
+  W: 960, H: 540, scenes: {}, scene: null, name: '', flowers: 0, hasHead: false, parts: null, // poster pieces added so far; null = finished
+  time: 0, style: 'pixel', mode: 'pixel', view: null, // style = chosen on the home screen; mode = what this chapter is using
   held: {}, tap: false, dialog: null, fadeState: null, touch: matchMedia('(pointer:coarse)').matches,
 
   boot() {
     G.c2 = $('c2'); G.ctx = G.c2.getContext('2d'); G.c3 = $('c3');
     const f = $('hudFlower').getContext('2d'); f.scale(1.9, 1.9); Art.flower(f, 14.7, 15.5, .85);
+    try { G.style = localStorage.getItem('style') === 'real' ? 'real' : 'pixel'; } catch (e) { /* private browsing: just use the default */ }
+    const want = /[?&]style=(pixel|real)/.exec(location.search); if (want) G.style = want[1]; // for testing: index.html?style=real#home
     G.resize(); addEventListener('resize', G.resize);
     G.bindInput();
     let last = performance.now();
     const loop = now => { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; G.frame(dt); };
     // jump straight to a chapter while testing: index.html#field, #concert, ...
+    addEventListener('hashchange', () => location.reload()); // a new address like #dino opens that chapter, with the newest files
     const start = () => G.go(G.scenes[location.hash.slice(1)] ? location.hash.slice(1) : 'title', { out: 0 });
-    Promise.race([document.fonts ? Promise.all(['40px Chewy', '500 20px Fredoka', '600 20px Fredoka'].map(f => document.fonts.load(f))) : 0, new Promise(r => setTimeout(r, 1500))]).catch(() => 0).then(() => { start(); requestAnimationFrame(loop); });
+    Promise.race([document.fonts ? Promise.all(['40px Chewy', '500 20px Fredoka', '600 20px Fredoka', '8px PressStart'].map(f => document.fonts.load(f))) : 0, new Promise(r => setTimeout(r, 1500))]).catch(() => 0).then(() => { start(); requestAnimationFrame(loop); });
   },
 
   resize() {
@@ -27,7 +36,7 @@ const G = {
 
   bindInput() {
     const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'a', Enter: 'a', KeyE: 'a', KeyZ: 'a' };
-    const press = k => { if (G.fadeState) return; if (G.dialog) { G.dialogKey(k); return; } if (k === 'a') G.tap = true; if (k === 'up') G.tapUp = true; };
+    const press = k => { if (G.fadeState) return; if (G.dialog) { G.dialogKey(k); return; } if (k === 'a') G.tap = true; if (k === 'up') G.tapUp = true; if (k === 'up' || k === 'down') G.tapY = k === 'up' ? 1 : -1; if (k === 'left' || k === 'right') G.tapX = k === 'left' ? -1 : 1; };
     // browsers only allow sound after the first key press or tap
     const wake = () => { if (Sound.unlock() && G.scene && G.scene.music) Sound.play(G.scene.music); };
     for (const ev of ['keydown', 'pointerdown', 'touchend']) addEventListener(ev, wake, true);
@@ -46,6 +55,8 @@ const G = {
       const off = () => { b.classList.remove('on'); G.held[k] = false; };
       b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
     }
+    // a click or tap on the picture itself, in the same units the scenes draw in
+    $('stage').addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS' || G.dialog || G.fadeState) return; const b = $('stage').getBoundingClientRect(); G.tapAt = [(e.clientX - b.left) / b.width * G.W, (e.clientY - b.top) / b.height * G.H]; });
     $('hint').addEventListener('click', e => { e.currentTarget.blur(); press('a'); });
     $('dialog').addEventListener('click', e => { if (!e.target.closest('#choices button')) G.dialogKey('a'); });
     $('mute').addEventListener('click', e => { Sound.setMuted(!Sound.muted); e.currentTarget.textContent = Sound.muted ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); });
@@ -62,13 +73,14 @@ const G = {
       $('fade').style.opacity = F.phase === 0 ? F.t / Math.max(.01, F.out) : F.phase === 1 ? 1 : G.fadeState ? 1 - F.t / F.in : 0;
     }
     const busy = !!(G.dialog || F), h = G.held;
-    const inp = busy ? { x: 0, y: 0, busy } : { x: (h.right ? 1 : 0) - (h.left ? 1 : 0), y: (h.up ? 1 : 0) - (h.down ? 1 : 0), a: G.tap, jump: G.tap || G.tapUp, hold: h.a || h.up };
-    G.tap = G.tapUp = false;
+    const inp = busy ? { x: 0, y: 0, busy } : { x: (h.right ? 1 : 0) - (h.left ? 1 : 0), y: (h.up ? 1 : 0) - (h.down ? 1 : 0), a: G.tap, jump: G.tap || G.tapUp, hold: h.a || h.up, tapY: G.tapY, tapX: G.tapX, at: G.tapAt };
+    G.tap = G.tapUp = false; G.tapY = G.tapX = 0; G.tapAt = null;
     if (G.scene) {
       G.scene.update(dt, inp);
       const c = G.ctx, s = G.k * G.dpr;
-      c.setTransform(s, 0, 0, s, 0, 0); if (G.scene.three) c.clearRect(0, 0, G.W, G.H);
-      G.scene.draw(c, dt);
+      c.setTransform(s, 0, 0, s, 0, 0);
+      if (G.view) { c.clearRect(0, 0, G.W, G.H); G.scene.real(G.view, dt); World3D.renderer.render(G.view.s, World3D.cam); if (G.scene.over) G.scene.over(c, dt); }
+      else { const p = Pix.begin(G.scene.low || 180); G.scene.pixel(p, Pix.W, Pix.H, G.time, dt); c.imageSmoothingEnabled = false; c.drawImage(Pix.cv, 0, 0, G.W, G.H); c.imageSmoothingEnabled = true; }
     }
     if (G.dialog) G.dialogTick(dt);
     if (G.shownFlowers !== G.flowers) $('hudN').textContent = G.shownFlowers = G.flowers;
@@ -81,31 +93,38 @@ const G = {
     G.fadeState = { phase: 0, t: 0, out: o.out ?? .6, hold: o.hold ?? .15, in: o.in ?? .7, name, data: o.data };
   },
   swap(name, data) {
-    if (G.scene && G.scene.leave) G.scene.leave();
+    if (G.scene && G.scene.leave) G.scene.leave(); if (G.view) { G.view.dispose(); G.view = null; }
     G.name = name; const s = G.scene = G.scenes[name]; G.closeDialog(); G.hint(''); G.caption(''); $('meter').hidden = true;
-    $('hud').hidden = !s.hud; G.c3.style.visibility = s.three ? 'visible' : 'hidden';
+    G.mode = s.nes ? 'nes' : G.style; const real = G.mode === 'real'; $('stage').className = real ? '' : G.mode === 'nes' ? 'px nes' : 'px'; $('hud').hidden = !s.hud || s.nes; G.c3.style.visibility = real ? 'visible' : 'hidden'; Sound.chip = !real;
     if (s.music) Sound.play(s.music);
-    G.setPad(); s.enter(data);
+    G.setPad(); s.enter(data); G.save(name); if (real) { World3D.init(); const R = World3D.renderer; R.shadowMap.enabled = true; G.view = s.build(); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = G.view.exposure; }
   },
+  // where Mama is in the story, so the home screen can offer to continue. Chapters opened by address (#dino) or from the test menu are not saved
+  save(name) { if (location.hash || name === 'title' || name === 'test') return; try { localStorage.setItem('story', JSON.stringify({ name, flowers: G.flowers, parts: G.parts && [...G.parts], frostys: G.frostys })); } catch (e) { /* private browsing: no Continue button */ } },
+  saved() { if (location.hash) return null; try { const q = JSON.parse(localStorage.getItem('story')); return q && G.scenes[q.name] ? q : null; } catch (e) { return null; } },
+  finished() { if (!location.hash) try { localStorage.removeItem('story'); } catch (e) { /* nothing was saved */ } },
+  setStyle(k) { G.style = k; try { localStorage.setItem('style', k); } catch (e) { /* not saved, still used */ } },
   setPad() { const s = G.scene; $('pad').hidden = !(G.touch && s && s.pad); $('pad').className = s && s.pad === 4 ? '' : 'flat'; const a = $('pad').querySelector('.a'); a.textContent = (s && s.aLabel) || 'Go'; a.hidden = !!(s && s.noA); },
 
-  hint(txt, top) { const h = $('hint'), full = txt; if (h.dataset.t === full) return; h.dataset.t = full; h.hidden = !txt; h.textContent = txt; h.className = top || (G.touch && G.scene && G.scene.pad) ? 'top' : ''; },
+  hint(txt, top) { const h = $('hint'); if (G.mode !== 'real') txt = txt.replace(/→/g, '>').replace(/←/g, '<').replace(/↑/g, 'up').replace(/↓/g, 'down').replace(/▼/g, 'down').replace(/▶/g, '>').replace(/◀/g, '<').replace(/▲/g, 'up'); const full = txt; if (h.dataset.t === full) return; h.dataset.t = full; h.hidden = !txt; h.textContent = txt; h.className = top || (G.touch && G.scene && G.scene.pad) ? 'top' : ''; },
   key(verb) { return G.touch ? `Tap ${G.scene.pad && !G.scene.noA ? ((G.scene.aLabel) || 'Go') : 'here'} ${verb}` : `Press Space ${verb}`; },
+  meter(label, k) { $('meter').hidden = label === null; if (label !== null) { $('meter').firstChild.textContent = label; $('meter').querySelector('i').style.width = clamp(k, 0, 1) * 100 + '%'; } },
   caption(txt) { $('caption').hidden = !txt; $('caption').textContent = txt || ''; $('caption').className = G.scene && G.scene.capTop ? 'top' : ''; },
 
   // say([[who, text], ...], then)
   say(lines, then) { G.dialog = { lines, i: 0, then }; G.dialogShow(); },
   // ask(who, text, ['Yes', 'No'], index => {})
   ask(who, text, choices, then) { G.dialog = { lines: [[who, text]], i: 0, choices, sel: 0, then }; G.dialogShow(); },
+  // offered after FAMILY.helpAfter lost games. easy = she already said yes once; yes, skip and no say what happens next
+  help(who, text, easy, yes, skip, no) { G.ask(who, text, easy ? ['Try again', 'Skip this part'] : ['Yes, make it easier', 'Skip this part', 'No, I can do it!'], i => (i === 1 ? skip : i || easy ? no : yes)()); },
   dialogShow() {
     G.hint('');
     const d = G.dialog, [who, text] = d.lines[d.i]; d.text = text; d.n = 0; d.done = false;
-    $('dialog').hidden = false; $('dialog').className = G.scene.dlgTop ? 'top' : ''; // keep the box off the characters
+    $('dialog').hidden = false; $('dialog').className = (G.mode === 'real' ? G.scene.dlgTop : G.scene.pxTop) ? 'top' : ''; // keep the box off the characters
     $('choices').replaceChildren(); $('line').textContent = ''; $('more').hidden = true; $('pad').style.visibility = 'hidden';
-    const dog = who === 'dog', L = FAMILY.looks[who];
+    const dog = who === 'dog', L = typeof who === 'object' ? who : FAMILY.looks[who];
     $('who').textContent = dog ? (FAMILY.dogName || 'The poodle') : L ? L.name : who; $('face').hidden = !(dog || L);
-    const f = $('face').getContext('2d'); f.clearRect(0, 0, 176, 176); f.save(); f.scale(3, 3);
-    if (dog) Art.dog(f, 12, 72, { s: 1.15, happy: 1 }); else if (L) Art.person(f, 29, 30 + 78 * .95, who, { front: 1, s: .95 / L.size, noShadow: 1, t: 1, happy: d.happy }); f.restore();
+    if (dog || L) Portrait.draw($('face').getContext('2d'), who);
   },
   dialogTick(dt) {
     const d = G.dialog; if (d.done) return;
@@ -126,8 +145,5 @@ const G = {
     if (++d.i < d.lines.length) G.dialogShow(); else G.dialogEnd();
   },
   dialogEnd(i) { const d = G.dialog; G.closeDialog(); if (d.then) d.then(i); },
-  closeDialog() { G.dialog = null; $('dialog').hidden = true; $('pad').style.visibility = ''; },
-
-  // a 2D backdrop painted once at high resolution and reused
-  paint(w, h, fn) { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const c = cv.getContext('2d'); c.scale(2, 2); fn(c); return { draw: (g, x, y) => g.drawImage(cv, x, y, w, h) }; }
+  closeDialog() { G.dialog = null; $('dialog').hidden = true; $('pad').style.visibility = ''; }
 };
