@@ -25,6 +25,6 @@ A birthday game. Open `index.html` in any browser. Nothing to install, works off
 
 **Mini-games:** in soccer, kick when the sliding ball is in the green (three goals wins; the green is 30% of the bar, then 20%, then 10%, and three misses start it over; change `soccerTries` in `js/config.js` for more). At the concert, jump on the beat to fill the cheer bar.
 
-**Two looks:** pick Retro or Realistic on the home screen (click, or ← →). The choice is remembered and applies to every chapter except the dinosaur level, which always looks like a 1985 cartridge. To open a chapter in a given look, use `index.html?style=pixel#field` or `index.html?style=real#field`.
+**Two looks:** pick Retro or 3-D on the home screen (click, or ← →). The choice is remembered and applies to every chapter except the dinosaur level, which always looks like a 1985 cartridge. To open a chapter in a given look, use `index.html?style=pixel#field` or `index.html?style=real#field`.
 
 Built with [three.js](https://threejs.org) (MIT) and the Fredoka, Chewy and Press Start 2P fonts, all bundled in `vendor/`.
