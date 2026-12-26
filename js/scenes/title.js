@@ -9,13 +9,14 @@ G.scenes.title = {
     const q = this.old = G.saved(); $('cont').hidden = !q; $('cont').textContent = q ? `Continue: ${this.NAMES[q.name] || q.name}` : ''; $('cont').onclick = () => this.resume(); $('start').textContent = q ? 'Start over' : 'Start the story'; $('start').className = q ? 'small' : '';
     $('start').onclick = () => this.begin();
     for (const [id, k] of [['stPixel', 'pixel'], ['stReal', 'real']]) { const b = $(id), on = G.style === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); b.onclick = () => { b.blur(); this.pick(k); }; }
+    if (!Gift.done) Gift.start();
     this.cast = [Walk.make('dog', 1.15, 3.5, .5, { happy: 1 }), Walk.make('mama', 2.35, 3, -.15, { pose: 'wave' }), Walk.make('hagop', 3.4, 3.5, -.35)];
   },
-  leave() { $('title').hidden = true; },
+  leave() { $('title').hidden = true; if (Gift.pieces) Gift.stop(); },
   pick(k) { if (G.style === k || G.fadeState && G.fadeState.phase === 0) return; G.setStyle(k); Sound.fx('page'); G.swap('title'); },
   begin() { if (G.fadeState && G.fadeState.phase < 2) return; Sound.fx('magic'); G.go('ds', { text: 'A long time ago, on a school night...', hold: 2 }); },
   resume() { if (G.fadeState && G.fadeState.phase < 2) return; const q = this.old; G.flowers = q.flowers || 0; G.parts = q.parts ? new Set(q.parts) : null; G.frostys = q.frostys; Sound.fx('magic'); G.go(q.name, { text: `Welcome back, ${FAMILY.looks.mama.name}!`, hold: 1.4 }); },
-  update(dt, inp) { if (inp.tapX) this.pick(inp.tapX < 0 ? 'pixel' : 'real'); else if (inp.a) this.old ? this.resume() : this.begin(); },
+  update(dt, inp) { const wrapped = Gift.on; Gift.frame(dt, inp); if (wrapped) return; if (inp.tapX) this.pick(inp.tapX < 0 ? 'pixel' : 'real'); else if (inp.a) this.old ? this.resume() : this.begin(); },
 
   pixel(g, PW, PH, t) {
     Pix.scene(g, PW, PH, c => {

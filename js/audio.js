@@ -127,6 +127,8 @@ const Sound = (() => {
         case 'talk': tone(330 + (k % 5) * 30, t, .03, 'triangle', .09, b); break;
         case 'pick': seq('G4 C5 E5', .07, 'triangle', .2); break;
         case 'page': noise(t, .22, .12, 2500, b); break;
+        case 'rip': for (let i = 0; i < 9; i++) noise(t + i * .035 + Math.random() * .015, .05, .16 + Math.random() * .14, 1400 + i * 260, b); noise(t, .4, .1, 3000, b); break;
+        case 'untie': noise(t, .5, .07, 3500, b); seq('C5 E5 G5 C6', .08, 'triangle', .16); break;
         case 'magic': 'C5 E5 G5 B5 D6 G6 B6'.split(' ').forEach((n, i) => tone(freq(n), t + i * .09, .5, 'sine', .12, b)); break;
         case 'win': seq('C5 C5 C5 E5 G5 C6', .12, 'square', .09); seq('C4 E4 G4 C5 E5 G5', .12, 'triangle', .16); break;
         case 'thud': tone(120, t, .3, 'sine', .6, b, { to: 35 }); noise(t, .12, .2, 400, b); break;

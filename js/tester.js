@@ -4,7 +4,7 @@ const Tester = {
   on: false, skip: false, safe: false, last: null, pend: null, stale: false, seen: new Set(), timers: new Set(),
   // [chapter, name, what happens in it, [[button, what to change once the chapter has loaded, data for enter()], ...]]
   LIST: [
-    ['title', 'Home screen', 'Pick a style, start the story'],
+    ['title', 'Home screen', 'Unwrap it, pick a style, start'],
     ['ds', 'Collect the 3DSes', 'Ask all three boys, pet Hershey'],
     ['soccer', 'Soccer shoot-out', 'Stop the ball in the green', [['1st shot', s => Tester.shot(s, 0)], ['3rd shot', s => Tester.shot(s, 2)], ['Coach', s => { Tester.shot(s, 0); s.phase = 'leave'; }]]],
     ['stickers', 'Back-seat stickers', 'First pieces on the poster'],

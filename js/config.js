@@ -4,6 +4,8 @@
 const FAMILY = {
   mamaName: 'Rina',
 
+  giftFrom: 'Love, Christopher, Mardig and Hagop', // on the tag of the gift wrap that covers the home screen
+
   dogName: 'Hershey',
 
   consoleName: '3DS',       // what Mama collects on school nights

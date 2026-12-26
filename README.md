@@ -5,6 +5,8 @@ A birthday game. Open `index.html` in any browser. Nothing to install, works off
 - **Computer:** arrow keys to move, Space to jump, talk and pick things up.
 - **Phone or tablet:** put a finger anywhere and drag the way Mama should go, or use the arrows on the screen. In the driving game, one swipe changes one lane. Hold it sideways. (The phone needs a web link, so host the folder first, e.g. with GitHub Pages.)
 
+**Unwrapping:** the page opens as a wrapped present. The first click unties the bow, then each click (or Space) tears off a piece, four in all, and the home screen is underneath. The tag says `giftFrom` from `js/config.js`.
+
 **Stopping halfway:** the game remembers the last chapter in this browser, and the home screen then shows *Continue*. Finishing the story clears it.
 
 **Help for Mama:** the third time she loses soccer, the drive or the dinosaur level, one of the boys asks "Want help, Mama?" She can make it easier, skip that part, or say no (`helpAfter` in `js/config.js`).
